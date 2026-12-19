@@ -54,7 +54,7 @@ export const siteConfig = {
     "Independent digital creative studio building brands, websites and digital experiences.",
 
   /** Bare domain without protocol, e.g. "pixelwebers.com". Used for canonical URLs, sitemap and OG tags. */
-  domain: "[INSERT DOMAIN]",
+  domain: "www.pixelwebers.in",
   /** Public contact email. */
   email: "dediptish10@gmail.com",
   /** WhatsApp number in international format, digits only, e.g. "919812345678". */
