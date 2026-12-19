@@ -9,7 +9,11 @@ export function isConfigured(value: string | null | undefined): value is string 
 
 export const isDev = process.env.NODE_ENV !== "production";
 
-/** Absolute site URL. Prefers NEXT_PUBLIC_SITE_URL, then the configured domain, then localhost. */
+/**
+ * Absolute site URL. Prefers NEXT_PUBLIC_SITE_URL, then the configured domain, then (on Vercel) the
+ * deployment's own address, then localhost. The Vercel fallback keeps shared links working before a
+ * domain is set: link previews in WhatsApp, email or LinkedIn need an absolute, public image URL.
+ */
 export function getSiteUrl(): URL {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;
   if (fromEnv && isConfigured(fromEnv)) return new URL(fromEnv);
@@ -17,6 +21,12 @@ export function getSiteUrl(): URL {
     const domain = siteConfig.domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
     return new URL(`https://${domain}`);
   }
+  // Vercel system variables: host names without the protocol.
+  const vercelHost =
+    process.env.VERCEL_ENV === "production"
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : (process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL);
+  if (vercelHost) return new URL(`https://${vercelHost}`);
   return new URL("http://localhost:3000");
 }
 

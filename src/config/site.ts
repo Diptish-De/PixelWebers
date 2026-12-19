@@ -23,6 +23,8 @@ export type Founder = {
   bio: string;
   /** Path under /public (e.g. "/team/founder-1.jpg") or null for the placeholder portrait. */
   photo: string | null;
+  /** Alt text for the photo when "Portrait of <name>" would be inaccurate, e.g. an illustration. */
+  photoAlt?: string;
   links: SocialLink[];
 };
 
@@ -54,7 +56,7 @@ export const siteConfig = {
   /** Bare domain without protocol, e.g. "pixelwebers.com". Used for canonical URLs, sitemap and OG tags. */
   domain: "[INSERT DOMAIN]",
   /** Public contact email. */
-  email: "[INSERT EMAIL]",
+  email: "dediptish10@gmail.com",
   /** WhatsApp number in international format, digits only, e.g. "919812345678". */
   whatsapp: "[INSERT NUMBER]",
 
@@ -72,12 +74,18 @@ export const siteConfig = {
   availability: null as Availability | null,
 
   founders: [
+    // Details from Diptish's own portfolio, diptish.tech.
     {
-      name: "[INSERT NAME]",
-      role: "[INSERT ROLE]",
-      bio: "[INSERT BIO]",
-      photo: null,
-      links: [{ label: "LinkedIn", href: "[INSERT LINK]" }],
+      name: "Diptish De",
+      role: "Co-founder · Design & engineering",
+      bio: "Designs and builds web apps, AI tools and digital products, from the first sketch to production code. Co-founder of EXIMARG, an AI platform for Indian exporters.",
+      photo: "/team/diptish-de.png",
+      photoAlt: "Illustrated portrait of Diptish De",
+      links: [
+        { label: "Portfolio", href: "https://www.diptish.tech/" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/diptish-de/" },
+        { label: "GitHub", href: "https://github.com/Diptish-De" },
+      ],
     },
     {
       name: "[INSERT NAME]",

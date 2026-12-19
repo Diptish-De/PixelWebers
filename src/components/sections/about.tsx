@@ -30,7 +30,7 @@ function FounderCard({ founder, n, className }: { founder: Founder; n: number; c
         {founder.photo ? (
           <Image
             src={founder.photo}
-            alt={hasName ? `Portrait of ${founder.name}` : `Portrait of co-founder ${n}`}
+            alt={founder.photoAlt ?? (hasName ? `Portrait of ${founder.name}` : `Portrait of co-founder ${n}`)}
             fill
             sizes="(min-width: 768px) 40vw, 90vw"
             className="object-cover grayscale transition-[filter,transform] duration-1000 ease-[var(--ease-out-expo)] group-hover:scale-[1.03] group-hover:grayscale-0"
