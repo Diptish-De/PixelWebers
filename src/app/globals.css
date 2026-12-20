@@ -668,7 +668,13 @@ html.has-cursor select {
   opacity: 0;
 }
 
-/* ═══ PRELOADER ═════════════════════════════════════════════════════════════ */
+/* ═══ PRELOADER ═════════════════════════════════════════════════════════════
+   Driven by `--p` (0–100), which the loader's inline script sets. CSS turns it into the count
+   and the lit tiles, so nothing here waits for React. */
+@counter-style pw-pad3 {
+  system: extends decimal;
+  pad: 3 "0";
+}
 .preloader {
   position: fixed;
   inset: 0;
@@ -676,10 +682,11 @@ html.has-cursor select {
   display: none;
   background: var(--color-void);
   color: var(--color-bone);
+  counter-reset: pw-load var(--p, 0);
 }
 html.js.intro-pending .preloader {
   display: block;
-  /* Failsafe: never trap the page if the app fails to boot. */
+  /* Failsafe: never trap the page if the loader's script fails. */
   animation: preloader-failsafe 0.6s ease 7s forwards;
 }
 @keyframes preloader-failsafe {
@@ -688,25 +695,54 @@ html.js.intro-pending .preloader {
     visibility: hidden;
   }
 }
-/* Once running, the component owns visibility (the class swap happens mid-exit). */
-.preloader[data-phase="run"],
+/* Leaving: the page is already live underneath (the class swap happens mid-exit). */
 .preloader[data-phase="exit"] {
   display: block;
-}
-.preloader[data-phase="exit"] {
   background: transparent;
   pointer-events: none;
 }
+.preloader[data-phase="gone"] {
+  display: none;
+}
+.preloader-count::after {
+  content: counter(pw-load, pw-pad3);
+}
+.preloader-grid {
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+}
 .preloader-tile {
+  --d: var(--dd);
+  position: relative;
   background: rgb(236 233 226 / 0.05);
   transform-origin: 50% 0%;
-  transition:
-    background-color 0.25s ease,
-    transform 0.75s var(--ease-in-out-quart) var(--d, 0ms);
+  transition: transform 0.75s var(--ease-in-out-quart) var(--d, 0ms);
+}
+/* Lit once the count passes the tile's threshold (--t). */
+.preloader-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  opacity: clamp(0, calc(var(--p, 0) - var(--t, 0)), 1);
+  transition: opacity 0.25s ease;
+}
+/* A phone held upright gets a tall grid, so the tiles stay roughly square. */
+@media (orientation: portrait) and (width < 48rem) {
+  .preloader-grid {
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(12, 1fr);
+  }
+  .preloader-tile {
+    --d: var(--dm);
+  }
 }
 .preloader[data-phase="exit"] .preloader-tile {
-  background-color: var(--color-void) !important;
+  background-color: var(--color-void);
   transform: scaleY(0);
+}
+.preloader[data-phase="exit"] .preloader-tile::after {
+  opacity: 0;
 }
 .preloader-ui {
   transition: opacity 0.35s ease;

@@ -131,8 +131,8 @@ src/
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Intro | `motion/preloader.tsx` | A grid of RGB tiles and a counter, once per browser session (`sessionStorage`). |
-| WebGL hero | `three/hero-scene.tsx` | three.js loads with a dynamic import after first paint. Pauses off screen and in background tabs, caps the pixel ratio, and falls back to a CSS subpixel pattern without WebGL. |
+| Loader | `motion/preloader.tsx`, `motion/loader-script.ts` | A counter and a grid of RGB tiles on every full page load. Plain HTML plus an inline script, so it counts from the first paint, not after hydration. It tracks real progress (fonts, the parsed page) and is capped at a few seconds. The full intro plays once per browser session (`sessionStorage`) and waits for the hero's first 3D frame; later loads get a quick version that doesn't. |
+| WebGL hero | `three/hero-scene.tsx`, `three/hero-gl.ts` | three.js is imported statically, so it downloads with the home page's first scripts instead of after hydration (other pages never load it). Named three.js imports let the bundler drop what the scene doesn't use, shaders compile off the main thread (`compileAsync`), and phones render at 30fps with lighter geometry. Pauses off screen and in background tabs, caps the pixel ratio, and falls back to a CSS subpixel pattern without WebGL. |
 | Smooth scroll | `motion/smooth-scroll.tsx` | Lenis. Native scroll stays the source of truth, so sticky positioning and find-in-page still work. In-page links go through `scrollToId`, which also moves focus. |
 | Cursor | `motion/cursor.tsx` | Dot and trailing ring, shows "View" or "Next" over projects. Mouse and trackpad only. |
 | Image distortion | `motion/distort-image.tsx` | A short-lived WebGL layer while a project image is hovered: at most one extra GL context at a time. |
@@ -142,7 +142,7 @@ src/
 Scroll reveals are CSS, driven by one IntersectionObserver (`[data-reveal]`). Content is hidden only after a tiny
 head script confirms JavaScript is running, so the site reads fine without JS.
 
-**Reduced motion** (`prefers-reduced-motion: reduce`): no intro, no Lenis (native scrolling), no custom cursor,
+**Reduced motion** (`prefers-reduced-motion: reduce`): the loader shows without movement and leaves without the falling tiles, no Lenis (native scrolling), no custom cursor,
 no image distortion and no pinned rail. The hero renders a single still frame, and transitions are instant.
 Touch devices never get the cursor or the distortion. Keyboard focus is visible throughout. The skip link,
 menu focus trap and in-page links all move focus correctly.
