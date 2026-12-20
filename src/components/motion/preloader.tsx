@@ -42,8 +42,8 @@ const tiles = (() => {
  * It is plain HTML plus an inline script (loader-script.ts), not a React component that runs on
  * the client, so it starts counting on the first paint instead of after hydration. The head
  * script decides whether it shows; the inline script drives `--p` (0–100), and CSS turns that
- * into the count and the lit tiles. The full intro plays once per session; later page loads get
- * a quick version.
+ * into the count and the lit tiles. It plays once per browser session: reloads and later visits
+ * in the same session skip it.
  */
 export function Preloader() {
   return (

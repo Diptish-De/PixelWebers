@@ -131,7 +131,7 @@ src/
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Loader | `motion/preloader.tsx`, `motion/loader-script.ts` | A counter and a grid of RGB tiles on every full page load. Plain HTML plus an inline script, so it counts from the first paint, not after hydration. It tracks real progress (fonts, the parsed page) and is capped at a few seconds. The full intro plays once per browser session (`sessionStorage`) and waits for the hero's first 3D frame; later loads get a quick version that doesn't. |
+| Loader | `motion/preloader.tsx`, `motion/loader-script.ts` | A counter and a grid of RGB tiles, once per browser session (`sessionStorage`): reloads and later visits skip it. Plain HTML plus an inline script, so it counts from the first paint, not after hydration. It tracks real progress (fonts, the parsed page, the hero's first 3D frame, so the hero is revealed whole) and is capped at 4s. |
 | WebGL hero | `three/hero-scene.tsx`, `three/hero-gl.ts` | three.js is imported statically, so it downloads with the home page's first scripts instead of after hydration (other pages never load it). Named three.js imports let the bundler drop what the scene doesn't use, shaders compile off the main thread (`compileAsync`), and phones render at 30fps with lighter geometry. Pauses off screen and in background tabs, caps the pixel ratio, and falls back to a CSS subpixel pattern without WebGL. |
 | Smooth scroll | `motion/smooth-scroll.tsx` | Lenis. Native scroll stays the source of truth, so sticky positioning and find-in-page still work. In-page links go through `scrollToId`, which also moves focus. |
 | Cursor | `motion/cursor.tsx` | Dot and trailing ring, shows "View" or "Next" over projects. Mouse and trackpad only. |
