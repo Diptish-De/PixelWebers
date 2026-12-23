@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { HeroArt } from "./hero-art";
 import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
 
 export type HeroWorld = {
@@ -75,27 +76,30 @@ export function HeroStage({ worlds, children }: { worlds: HeroWorld[]; children:
       </div>
 
       <div className="shell flex min-h-svh flex-col pb-6 pt-[calc(var(--nav-h)+2.5rem)]">
-        <h1 id="hero-title" className="t-hero enter my-auto py-8" style={d(60)}>
-          <span className="block">We make digital</span>{" "}
-          <span className="block">
-            feel{" "}
-            <span className="relative inline-block">
-              <span className="sr-only">different.</span>
-              {/* Decorative copies are drawn from data-text (see `.gen-text`), so the heading's text
-                  stays "We make digital feel different." for search engines and copy-paste. */}
-              <span className="dw" aria-hidden="true">
-                {worlds.map((w, i) => (
-                  <span
-                    key={w.key}
-                    className={`dw-v dw-${w.key} gen-text`}
-                    data-text="different."
-                    data-on={i === index || undefined}
-                  />
-                ))}
+        <div className="relative flex flex-1 flex-col">
+          <HeroArt worlds={worlds.map((w) => w.key)} active={current.key} />
+          <h1 id="hero-title" className="t-hero enter py-8 md:my-auto" style={d(60)}>
+            <span className="block">We make digital</span>{" "}
+            <span className="block">
+              feel{" "}
+              <span className="relative inline-block">
+                <span className="sr-only">different.</span>
+                {/* Decorative copies are drawn from data-text (see `.gen-text`), so the heading's text
+                    stays "We make digital feel different." for search engines and copy-paste. */}
+                <span className="dw" aria-hidden="true">
+                  {worlds.map((w, i) => (
+                    <span
+                      key={w.key}
+                      className={`dw-v dw-${w.key} gen-text`}
+                      data-text="different."
+                      data-on={i === index || undefined}
+                    />
+                  ))}
+                </span>
               </span>
             </span>
-          </span>
-        </h1>
+          </h1>
+        </div>
 
         <div className="grid-12 enter items-end gap-y-8" style={d(220)}>
           {children}

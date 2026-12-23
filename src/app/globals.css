@@ -551,6 +551,212 @@ body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-ove
   border-bottom-color: currentColor;
 }
 
+/* ═══ HERO ART ══════════════════════════════════════════════════════════════
+   One piece per world. Sized in the headline's own em, so on wide screens it fills exactly the
+   space the words leave: `.ha-col` clears the first line, the rest clears "different.". On phones
+   it sits above the headline. */
+.hero-art {
+  position: relative;
+  z-index: -1;
+  flex: 1 1 0;
+  min-height: 10.5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.ha {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  visibility: hidden;
+}
+.ha[data-on] {
+  visibility: visible;
+}
+@media (width < 48rem) and (height < 44rem) {
+  .hero-art {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  .hero-art {
+    position: absolute;
+    inset: 0 min(0px, (var(--shell-max) - 100vw) / 2) 1.5rem 5.2em;
+    min-height: 0;
+  }
+}
+
+/* Aurelle */
+.ha-aurelle {
+  gap: 0.15em;
+}
+.ha-arch {
+  overflow: hidden;
+  height: 100%;
+  width: 9.5rem;
+  border-radius: 999px 999px 0 0;
+}
+.ha-arch-sm {
+  width: 5rem;
+  height: 45%;
+  background: #c0623a;
+}
+/* Ledgerline */
+.ha-ledgerline {
+  gap: 2%;
+}
+.ha-bar {
+  flex: 1;
+  height: var(--h);
+  background: #5a67f6;
+  transform-origin: bottom;
+}
+.ha-bar[data-last] {
+  background: #9df0c8;
+}
+/* Halden */
+.ha-pot {
+  flex: none;
+  height: 100%;
+  margin-bottom: -0.1em;
+}
+.ha-pot-bowl,
+.ha-pot-mug {
+  height: 50%;
+}
+/* Odd Hours */
+.ha-oddhours {
+  gap: 0.5rem;
+  align-items: center;
+}
+.ha-card {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: min(100%, 6.6rem);
+  aspect-ratio: 1;
+  rotate: var(--r);
+}
+.ha-eye {
+  transform: translate(calc(var(--px, -0.6) * 6px), calc(var(--py, 0.4) * 6px));
+}
+
+@media (width >= 48rem) {
+  .ha-col {
+    width: calc(100% - 1.75em);
+  }
+  .ha-arch-sm {
+    width: 0.95em;
+    height: 1.1em;
+  }
+  .ha-pot-vase {
+    height: auto;
+    width: calc(100% - 1.75em);
+    max-height: 100%;
+  }
+  .ha-pot-bowl,
+  .ha-pot-mug {
+    height: auto;
+    width: 0.9em;
+    margin-bottom: 0;
+  }
+  .ha-oddhours {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0;
+  }
+  .ha-card {
+    height: auto;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-width: calc(100% - 1.75em);
+    max-height: 34%;
+  }
+}
+
+/* Each piece arrives in character, just after the wave has passed. */
+html.js .ha[data-on] .ha-arch {
+  animation: ha-open 0.9s var(--ease-out-expo) 0.35s both;
+}
+html.js .ha[data-on] .ha-sun {
+  animation: ha-sunrise 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) 0.4s both;
+}
+html.js .ha[data-on] .ha-bar {
+  animation: ha-grow 0.7s var(--ease-out-expo) calc(0.3s + var(--i) * 55ms) both;
+}
+html.js .ha[data-on] .ha-pot {
+  transform-origin: 50% 95%;
+  animation: ha-settle 1s ease-out 0.35s both;
+}
+html.js .ha[data-on] .ha-pot-mug {
+  animation-delay: 0.5s;
+}
+html.js .ha[data-on] .ha-pot-vase {
+  animation-delay: 0.65s;
+}
+html.js .ha[data-on] .ha-card {
+  animation: ha-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.35s + var(--i) * 120ms) both;
+}
+html.js .ha[data-on] .ha-px {
+  animation: ha-pop 1ms linear calc(0.35s + var(--i) * 38ms) both;
+}
+html.js .ha[data-on] .ha-loose {
+  animation:
+    ha-pop 1ms linear calc(0.35s + var(--i) * 38ms) both,
+    ha-blink 2.4s steps(1, end) calc(1.6s + var(--t) * 0.31s) infinite;
+}
+@keyframes ha-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ha-sunrise {
+  from {
+    transform: translateY(150px);
+  }
+}
+@keyframes ha-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ha-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.5rem) rotate(-3deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(0) rotate(2.5deg);
+  }
+  65% {
+    transform: rotate(-1.2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ha-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5rem) rotate(9deg);
+  }
+}
+@keyframes ha-pop {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ha-blink {
+  70% {
+    opacity: 0;
+  }
+}
+
 /* ═══ MOTION ════════════════════════════════════════════════════════════════
    Hidden "before" states apply only once the head script adds `.js`, so content
    is always visible without JavaScript. */

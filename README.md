@@ -142,6 +142,9 @@ pixel columns. PixelWebers itself takes the last turn, in a pixel face on paper 
 A new project needs two rules in `globals.css`, both keyed by its `art`: `.dw-<art>` (typeface) and
 `[data-world="<art>"]` with its matching header selector (`--bg`, `--fg`, `--word`).
 
+Each world also has its own artwork in `sections/hero-art.tsx` (styles under "HERO ART"): Aurelle's sunrise arch,
+Ledgerline's bars, Halden's pots, Odd Hours' characters and the wordmark's bars in pixels. It is optional per world.
+
 Visitors can pause the tour or pick a project by name, which stops it there. It also waits while the names are
 hovered or focused, off screen and in background tabs. Screen readers hear "different." once.
 
