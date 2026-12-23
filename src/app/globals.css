@@ -417,7 +417,7 @@
 }
 /* A short, stepped wipe: the new word arrives a few "pixels" at a time. */
 html.js .dw-v[data-on] {
-  animation: dw-in 0.42s steps(6, end) both;
+  animation: dw-in 0.42s steps(6, end) 0.2s both;
 }
 @keyframes dw-in {
   from {
@@ -432,21 +432,21 @@ html.js .dw-v[data-on] {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.035em;
-  color: #c0623a;
+  color: var(--word);
   font-size: 1.08em;
 }
 .dw-ledgerline {
   font-family: var(--font-grotesk);
   font-weight: 600;
   letter-spacing: -0.055em;
-  color: #2c3cf0;
+  color: var(--word);
   font-size: 0.97em;
 }
 .dw-halden {
   font-family: var(--font-geist);
   font-weight: 400;
   letter-spacing: -0.06em;
-  color: #68764f;
+  color: var(--word);
 }
 .dw-oddhours {
   font-family: var(--font-brand);
@@ -454,7 +454,7 @@ html.js .dw-v[data-on] {
   font-variation-settings: "wdth" 62;
   text-transform: uppercase;
   letter-spacing: -0.035em;
-  color: #ec4a2b;
+  color: var(--word);
   font-size: 0.9em;
 }
 .dw-pixelwebers {
@@ -462,6 +462,93 @@ html.js .dw-v[data-on] {
   font-weight: 400;
   letter-spacing: -0.07em;
   font-size: 0.76em;
+}
+
+/* ═══ HERO WORLDS ═══════════════════════════════════════════════════════════
+   While the hero wears a project's style, the section and the site header above it share that
+   project's palette. Each world sets a background, a text colour and the colour of the word. */
+[data-world="aurelle"],
+body:has(#top[data-world="aurelle"]) .site-header[data-over-hero] {
+  --bg: #3e4128;
+  --fg: #efe3d0;
+  --word: #e9a27a;
+}
+[data-world="ledgerline"],
+body:has(#top[data-world="ledgerline"]) .site-header[data-over-hero] {
+  --bg: #2c3cf0;
+  --fg: #ffffff;
+  --word: #9df0c8;
+}
+[data-world="halden"],
+body:has(#top[data-world="halden"]) .site-header[data-over-hero] {
+  --bg: #d9a48f;
+  --fg: #2a2522;
+  --word: #46532f;
+}
+[data-world="oddhours"],
+body:has(#top[data-world="oddhours"]) .site-header[data-over-hero] {
+  --bg: #ff5a3c;
+  --fg: #141414;
+  --word: #141414;
+}
+[data-world="pixelwebers"] {
+  --bg: var(--color-paper);
+  --fg: var(--color-ink);
+}
+[data-world],
+body:has(#top[data-world]) .site-header[data-over-hero] {
+  --fg-muted: color-mix(in oklab, var(--fg) 84%, var(--bg));
+  --line: color-mix(in oklab, var(--fg) 28%, transparent);
+  --focus: var(--fg);
+}
+.hero-world,
+.site-header {
+  color: var(--fg);
+}
+/* Text turns over as the wave passes behind it. */
+.hero-world,
+body:has(#top[data-world]) .site-header {
+  transition-property: color, translate, box-shadow, background-color;
+  transition-duration: 0.3s, 0.5s, 0.5s, 0.3s;
+  transition-delay: 0.2s, 0s, 0s, 0s;
+}
+/* The triad's own colours would vanish on cobalt or signal red, so it turns one colour. */
+body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-over-hero] .triad > i {
+  background: var(--fg);
+}
+
+.hero-wave {
+  display: flex;
+}
+.hero-wave > i {
+  flex: 1;
+  margin-right: -1px; /* hides sub-pixel seams */
+  background: var(--bg);
+  transform-origin: bottom;
+}
+.hero-wave[data-animate] > i {
+  animation: hero-rise 0.5s steps(9, end) both;
+  animation-delay: calc(var(--i) * 32ms);
+}
+@keyframes hero-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.hero-pick {
+  color: var(--fg-muted);
+}
+.hero-pick > span {
+  padding-bottom: 0.2em;
+  border-bottom: 2px solid transparent;
+}
+.hero-pick:hover,
+.hero-pick[aria-pressed="true"] {
+  color: var(--fg);
+}
+.hero-pick[aria-pressed="true"] > span {
+  border-bottom-color: currentColor;
 }
 
 /* ═══ MOTION ════════════════════════════════════════════════════════════════

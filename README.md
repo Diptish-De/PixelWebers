@@ -133,13 +133,17 @@ working commitments), FAQ and contact.
   through `next/font`. Space Grotesk, Geist and Silkscreen are loaded only for the hero word and the projects'
   identity boards.
 
-### The hero word
+### The hero
 
-"We make digital feel _different._" The last word is set in each project's own typeface and colour in turn
-(Aurelle's serif, Ledgerline's grotesk, Halden's sans, Odd Hours' condensed caps), then in a pixel face for
-PixelWebers itself, with a small caption naming whose voice it is (`sections/different-word.tsx`, styles under
-`.dw-*` in `globals.css`). Every version sits in one grid cell, so the line never reflows and all fonts load up
-front. It pauses under the pointer, off screen and in background tabs. Screen readers hear "different." once.
+"We make digital feel _different._" The whole hero dresses as one project after another: the last word takes the
+project's typeface, and the background, text, buttons and site header take its palette behind a rising wave of
+pixel columns. PixelWebers itself takes the last turn, in a pixel face on paper (`sections/hero-stage.tsx`).
+
+A new project needs two rules in `globals.css`, both keyed by its `art`: `.dw-<art>` (typeface) and
+`[data-world="<art>"]` with its matching header selector (`--bg`, `--fg`, `--word`).
+
+Visitors can pause the tour or pick a project by name, which stops it there. It also waits while the names are
+hovered or focused, off screen and in background tabs. Screen readers hear "different." once.
 
 ### Motion
 
@@ -148,7 +152,7 @@ Deliberately small: the hero word, a gentle fade-up as sections enter (CSS, one 
 to case-study cover; the page itself cross-fades on the viewport-sized root snapshot). Content is hidden only
 after a tiny head script confirms JavaScript is running, so the site reads fine without JS.
 
-**Reduced motion** (`prefers-reduced-motion: reduce`): the hero word stays on its first version, reveals and
+**Reduced motion** (`prefers-reduced-motion: reduce`): the hero stays on its first project unless a visitor picks another, reveals and
 transitions are instant, and in-page scrolling jumps instead of gliding. Keyboard focus is visible throughout,
 and the skip link and menu focus trap move focus correctly.
 - **Partial Prefetching.** `/work/[slug]` reads `params` inside a `<Suspense>` boundary, so the shared App Shell

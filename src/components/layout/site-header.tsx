@@ -15,6 +15,8 @@ import { MobileMenu } from "./mobile-menu";
 export function SiteHeader() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // True until the home hero has scrolled away; the header wears the hero's colours meanwhile.
+  const [overHero, setOverHero] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -27,6 +29,8 @@ export function SiteHeader() {
         frame = 0;
         const y = window.scrollY;
         setScrolled(y > 8);
+        const hero = document.getElementById("top");
+        setOverHero(!hero || hero.getBoundingClientRect().bottom > 68);
         if (Math.abs(y - lastY) > 8) {
           setHidden(y > 480 && y > lastY);
           lastY = y;
@@ -50,9 +54,10 @@ export function SiteHeader() {
         Skip to content
       </a>
       <header
+        data-over-hero={(overHero && !menuOpen) || undefined}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 bg-paper/85 backdrop-blur-md transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
-          scrolled && "shadow-[0_1px_0_0_var(--line)]",
+          "site-header fixed inset-x-0 top-0 z-50 transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
+          scrolled && "bg-bg/85 backdrop-blur-md shadow-[0_1px_0_0_var(--line)]",
           hidden && !menuOpen && "-translate-y-full",
         )}
         style={{ viewTransitionName: "site-header" }}
