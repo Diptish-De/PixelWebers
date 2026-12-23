@@ -16,7 +16,7 @@ export type HeroWorld = {
 };
 
 /** Time from one change to the next. A transition takes about 1.5s of it. */
-const INTERVAL = 3600;
+const INTERVAL = 3200;
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
