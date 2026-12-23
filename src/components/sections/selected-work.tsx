@@ -18,7 +18,7 @@ export function SelectedWork() {
   return (
     <section id="work" data-nav="work" aria-labelledby="work-title" className="pb-(--section-y)">
       <div className="shell">
-        <div className="flex items-baseline justify-between gap-6 border-t border-line pt-5">
+        <div className="flex items-baseline justify-between gap-6 pt-5">
           <h2 id="work-title" className="t-h3">
             Selected work
           </h2>

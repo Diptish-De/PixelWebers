@@ -136,14 +136,19 @@ working commitments), FAQ and contact.
 ### The hero
 
 "We make digital feel _different._" The whole hero dresses as one project after another: the last word takes the
-project's typeface, and the background, text, buttons and site header take its palette behind a rising wave of
-pixel columns. PixelWebers itself takes the last turn, in a pixel face on paper (`sections/hero-stage.tsx`).
+project's typeface, and the background, text, buttons and site header take its palette together. PixelWebers itself takes the last turn, in a pixel face on paper (`sections/hero-stage.tsx`).
 
 A new project needs two rules in `globals.css`, both keyed by its `art`: `.dw-<art>` (typeface) and
 `[data-world="<art>"]` with its matching header selector (`--bg`, `--fg`, `--word`).
 
 Each world also has its own artwork in `sections/hero-art.tsx` (styles under "HERO ART"): Aurelle's sunrise arch,
 Ledgerline's bars, Halden's pots, Odd Hours' characters and the wordmark's bars in pixels. It is optional per world.
+
+Each world also breaks in its own way (`sections/hero-transitions.ts`): Aurelle's doorway, Ledgerline's chart,
+Halden's glaze, Odd Hours' blink, PixelWebers' pixels. They are `clip-path` frames played by a lead colour and then
+the new scene, over an inert copy of the old one. A world without an entry simply switches.
+
+The hero stops just short of the full screen so the start of "Selected work" shows below it.
 
 Visitors can pause the tour or pick a project by name, which stops it there. It also waits while the names are
 hovered or focused, off screen and in background tabs. Screen readers hear "different." once.

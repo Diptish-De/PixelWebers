@@ -415,18 +415,6 @@
 .dw-v[data-on] {
   visibility: visible;
 }
-/* A short, stepped wipe: the new word arrives a few "pixels" at a time. */
-html.js .dw-v[data-on] {
-  animation: dw-in 0.42s steps(6, end) 0.2s both;
-}
-@keyframes dw-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
 .dw-aurelle {
   font-family: var(--font-serif);
   font-style: italic;
@@ -501,39 +489,73 @@ body:has(#top[data-world]) .site-header[data-over-hero] {
   --line: color-mix(in oklab, var(--fg) 28%, transparent);
   --focus: var(--fg);
 }
-.hero-world,
+.hero-scene {
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--fg);
+}
+/* Colours must already be the new world's when its edge arrives, so nothing fades mid-turn. */
+.hero-scene[data-turning] * {
+  transition: none !important;
+}
+/* The copy being left behind is a still. */
+.hero-ghost * {
+  animation: none !important;
+  transition: none !important;
+}
+/* First load: the opening arch, over paper. Later turns are built in hero-transitions.ts. */
+html.js .hero-scene[data-first] {
+  animation: hero-open 1.15s both;
+}
+@keyframes hero-open {
+  0% {
+    clip-path: inset(200px var(--pad-x) calc(100% - 276px) calc(100% - var(--pad-x) - 9.5rem) round 50vw 50vw 0 0);
+    animation-timing-function: var(--ease-out-expo);
+  }
+  36% {
+    clip-path: inset(108px var(--pad-x) calc(100% - 276px) calc(100% - var(--pad-x) - 9.5rem) round 50vw 50vw 0 0);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  100% {
+    clip-path: inset(-75vw -25vw 0 -25vw round 75vw 75vw 0 0);
+  }
+}
+@media (width >= 48rem) {
+  html.js .hero-scene[data-first] {
+    animation-name: hero-open-wide;
+  }
+  @keyframes hero-open-wide {
+    0% {
+      clip-path: inset(60% var(--pad-x) 244px calc(100% - var(--pad-x) - 18.4vw) round 50vw 50vw 0 0);
+      animation-timing-function: var(--ease-out-expo);
+    }
+    36% {
+      clip-path: inset(108px var(--pad-x) 244px calc(100% - var(--pad-x) - 18.4vw) round 50vw 50vw 0 0);
+      animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    100% {
+      clip-path: inset(-75vw -25vw 0 -25vw round 75vw 75vw 0 0);
+    }
+  }
+}
+/* The header turns over when the edge reaches the top of the screen. */
 .site-header {
   color: var(--fg);
 }
-/* Text turns over as the wave passes behind it. */
-.hero-world,
-body:has(#top[data-world]) .site-header {
+body:has(#top) .site-header {
   transition-property: color, translate, box-shadow, background-color;
   transition-duration: 0.3s, 0.5s, 0.5s, 0.3s;
-  transition-delay: 0.2s, 0s, 0s, 0s;
+  transition-delay: 0.85s, 0s, 0s, 0s;
+}
+body:has(#top[data-world="halden"]) .site-header {
+  transition-delay: 0.1s, 0s, 0s, 0s;
+}
+body:has(#top[data-world="oddhours"]) .site-header {
+  transition-delay: 0.6s, 0s, 0s, 0s;
 }
 /* The triad's own colours would vanish on cobalt or signal red, so it turns one colour. */
 body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-over-hero] .triad > i {
   background: var(--fg);
-}
-
-.hero-wave {
-  display: flex;
-}
-.hero-wave > i {
-  flex: 1;
-  margin-right: -1px; /* hides sub-pixel seams */
-  background: var(--bg);
-  transform-origin: bottom;
-}
-.hero-wave[data-animate] > i {
-  animation: hero-rise 0.5s steps(9, end) both;
-  animation-delay: calc(var(--i) * 32ms);
-}
-@keyframes hero-rise {
-  from {
-    transform: scaleY(0);
-  }
 }
 
 .hero-pick {
@@ -676,9 +698,6 @@ body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-ove
 }
 
 /* Each piece arrives in character, just after the wave has passed. */
-html.js .ha[data-on] .ha-arch {
-  animation: ha-open 0.9s var(--ease-out-expo) 0.35s both;
-}
 html.js .ha[data-on] .ha-sun {
   animation: ha-sunrise 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) 0.4s both;
 }
@@ -705,14 +724,6 @@ html.js .ha[data-on] .ha-loose {
   animation:
     ha-pop 1ms linear calc(0.35s + var(--i) * 38ms) both,
     ha-blink 2.4s steps(1, end) calc(1.6s + var(--t) * 0.31s) infinite;
-}
-@keyframes ha-open {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
 }
 @keyframes ha-sunrise {
   from {
