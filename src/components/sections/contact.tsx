@@ -1,5 +1,6 @@
 import { ConfigSlot } from "@/components/ui/config-slot";
 import { configuredSocials, contact, isDev, mailtoHref, whatsappDisplay, whatsappHref } from "@/lib/config";
+import { EnquiryLights } from "./enquiry-lights";
 import { EnquiryForm } from "./enquiry-form";
 
 /** A contact row. Unconfigured rows render only in development, where the ConfigSlot marker is useful. */
@@ -20,12 +21,13 @@ export function Contact() {
   return (
     <section id="contact" data-nav="contact" aria-labelledby="contact-title" className="theme-dark section-y">
       <div className="shell">
-        <h2 id="contact-title" className="t-h1 max-w-[14ch]" data-reveal="up">
+        <h2 id="contact-title" className="t-hero max-w-[12ch]" data-reveal="up">
           Have something worth building?
         </h2>
 
         <div className="grid-12 mt-14 gap-y-14 md:mt-20">
           <aside className="col-span-4 md:col-span-4" aria-label="Other ways to reach us">
+            <div className="md:sticky md:top-[calc(var(--nav-h)+2rem)]">
             <p className="t-lead" data-reveal="up">
               Tell us what you&apos;re making. You&apos;ll hear back from one of the two people who will actually build
               it.
@@ -70,6 +72,8 @@ export function Contact() {
                   )}
                 </Channel>
               ) : null}
+            </div>
+            <EnquiryLights />
             </div>
           </aside>
           <div className="col-span-4 md:col-span-7 md:col-start-6">

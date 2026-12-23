@@ -3,6 +3,7 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { Contact } from "@/components/sections/contact";
 import { Faq } from "@/components/sections/faq";
 import { Hero } from "@/components/sections/hero";
+import { Process } from "@/components/sections/process";
 import { SelectedWork } from "@/components/sections/selected-work";
 import { Services } from "@/components/sections/services";
 import { Studio } from "@/components/sections/studio";
@@ -38,6 +39,7 @@ export default function HomePage() {
         <Hero />
         <SelectedWork />
         <Services />
+        <Process />
         <Studio />
         <Faq />
         <Contact />

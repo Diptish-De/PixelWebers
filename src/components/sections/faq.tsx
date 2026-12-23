@@ -7,12 +7,12 @@ export function Faq() {
   const whatsapp = whatsappHref("Hi PixelWebers, I have a question.");
 
   return (
-    <section id="faq" data-nav="contact" aria-labelledby="faq-title" className="section-y border-t border-line">
+    <section id="faq" data-nav="contact" aria-labelledby="faq-title" className="section-y">
       <div className="shell grid-12 gap-y-10">
         <div className="col-span-4 md:col-span-4">
           <div className="md:sticky md:top-[calc(var(--nav-h)+2rem)]">
             <h2 id="faq-title" className="t-h2">
-              Questions
+              Ask us anything.
             </h2>
             <p className="mt-5 max-w-[32ch] text-fg-muted">
               Something we haven&apos;t covered?{" "}
@@ -38,14 +38,14 @@ export function Faq() {
             </p>
           </div>
         </div>
-        <div className="col-span-4 border-t border-line md:col-span-7 md:col-start-6">
-          {faqs.map((f) => (
-            <details key={f.question} className="faq group border-b border-line">
-              <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 text-[1.125rem] font-medium leading-snug md:text-[1.25rem]">
+        <div className="col-span-4 space-y-2.5 md:col-span-7 md:col-start-6">
+          {faqs.map((f, i) => (
+            <details key={f.question} className="faq chat" open={i === 0}>
+              <summary className="chat-q">
                 {f.question}
-                <Plus className="faq-icon mt-1 size-5 shrink-0 text-fg-muted" strokeWidth={1.5} aria-hidden="true" />
+                <Plus className="faq-icon size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               </summary>
-              <p className="max-w-[62ch] pb-6 text-fg-muted">{f.answer}</p>
+              <p className="chat-a">{f.answer}</p>
             </details>
           ))}
         </div>

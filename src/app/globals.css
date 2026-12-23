@@ -768,6 +768,351 @@ html.js .ha[data-on] .ha-loose {
   }
 }
 
+/* ═══ SECTIONS ══════════════════════════════════════════════════════════════
+   Below the hero, each section has one idea of its own. */
+
+/* Work: a stack of posters. */
+.work-panel {
+  height: 100svh;
+  min-height: 36rem;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+.work-panel > a {
+  outline-offset: -6px;
+}
+.work-panel > a {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+@media (width >= 48rem) {
+  .work-panel > a {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (height >= 40rem) {
+  .work-panel {
+    position: sticky;
+    top: 0;
+  }
+}
+.work-name {
+  font-size: clamp(3.4rem, 7.6vw, 8.5rem);
+  line-height: 0.95;
+}
+
+/* Services: one brand gaining layers. */
+.svc-stage {
+  aspect-ratio: 1 / 0.94;
+  background: #d9a48f;
+  color: #2a2522;
+  border-radius: 6px;
+}
+.svc-brand {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.svc-brand[data-back] {
+  transform: translateY(-34%) scale(0.5);
+}
+.svc-mark {
+  height: 30cqw;
+  margin-bottom: 3cqw;
+}
+.svc-layer {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(12cqw);
+  transition:
+    transform 0.9s var(--ease-out-expo),
+    opacity 0.4s ease;
+}
+.svc-layer[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.svc-site {
+  left: 6cqw;
+  top: 32cqw;
+  width: 88cqw;
+  height: 62cqw;
+  overflow: hidden;
+  border-radius: 1cqw 1cqw 0 0;
+}
+/* The cover has a clay margin of 7% around the page: crop to the page itself. */
+.svc-site-img {
+  max-width: none;
+  object-fit: cover;
+  object-position: top;
+  scale: 1.17;
+  transform-origin: 50% 8%;
+  translate: 0 -8.2%;
+}
+.svc-shop {
+  right: 3cqw;
+  top: 40cqw;
+  width: 32cqw;
+  background: #f6f0e8;
+  border-radius: 1.4cqw;
+  overflow: hidden;
+  box-shadow: 0 2cqw 6cqw rgb(42 37 34 / 0.35);
+}
+.svc-buy {
+  background: #2a2522;
+  color: #f6f0e8;
+  text-align: center;
+  border-radius: 9cqw;
+}
+.svc-care {
+  left: 3cqw;
+  bottom: 5cqw;
+  display: grid;
+  gap: 1.8cqw;
+  padding: 3cqw 3.4cqw;
+  background: #141413;
+  color: #f4f2ed;
+  border-radius: 1.4cqw;
+  box-shadow: 0 2cqw 6cqw rgb(42 37 34 / 0.35);
+}
+.svc-key {
+  flex: none;
+  width: 0.6rem;
+  height: 2rem;
+  opacity: 0.25;
+  transform: scaleY(0.4);
+  transform-origin: bottom;
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    opacity 0.3s ease;
+}
+.svc-key[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.svc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.6s var(--ease-out-expo),
+    visibility 0.6s;
+}
+.svc-body[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+/* Process: each stage wipes over the one before as --p goes 0 → 4. */
+.pr-layer {
+  --f: clamp(0, var(--p) - var(--n) + 1, 1);
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0);
+}
+.pr-layer::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--f) * 100% - 3px);
+  width: 3px;
+  background: var(--color-rgb-r);
+  opacity: calc((1 - var(--f)) * 40);
+}
+.pr-dots {
+  background-image: radial-gradient(rgb(244 242 237 / 0.14) 0.14cqw, transparent 0.16cqw) !important;
+  background-size: 2.4cqw 2.4cqw !important;
+}
+.pr-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  background: linear-gradient(var(--color-paper), var(--color-paper)) no-repeat 0 50% / calc(var(--p) * 25%) 2px,
+    linear-gradient(var(--line), var(--line)) no-repeat 0 50% / 100% 2px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pr-range:active {
+  cursor: grabbing;
+}
+.pr-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+    center / 55% no-repeat;
+}
+.pr-range::-moz-range-thumb {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+
+/* Studio: the wall of sameness. */
+.same {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(0.4rem, 0.9vw, 0.9rem);
+  margin-top: clamp(3rem, 7vw, 6rem);
+  padding-inline: clamp(0.4rem, 0.9vw, 0.9rem);
+}
+.same-tile {
+  perspective: 40rem;
+}
+.same-tile:nth-child(n + 21) {
+  display: none;
+}
+@media (width >= 48rem) {
+  .same {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .same-tile:nth-child(n + 21) {
+    display: block;
+  }
+}
+.same-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.same-face {
+  display: block;
+  width: 100%;
+  border-radius: 3px;
+  backface-visibility: hidden;
+}
+.same-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.same.is-revealed .same-tile[data-turned] .same-card,
+html:not(.js) .same-tile[data-turned] .same-card {
+  transform: rotateY(180deg);
+  transition-delay: calc(0.7s + var(--i) * 0.11s);
+}
+@media (hover: hover) {
+  .same-tile:not([data-turned]):hover .same-card {
+    transform: rotateY(180deg);
+  }
+}
+
+/* A single founder card reads side by side. */
+@media (width >= 30rem) {
+  .founder-solo > article {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    column-gap: var(--gutter);
+    align-content: end;
+  }
+  .founder-solo > article > :first-child {
+    grid-row: 1 / span 6;
+  }
+}
+
+/* Studio: the promises, ticked off as they come into view. */
+.deal {
+  background: #fff;
+  border-radius: 6px;
+  padding: clamp(1.5rem, 3.4vw, 3.25rem);
+}
+.deal-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.1rem;
+  padding-block: 1.15rem;
+}
+.deal-box {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--fg);
+  border-radius: 4px;
+}
+.deal-box svg {
+  width: 1.1rem;
+  color: var(--color-ink);
+  transition: clip-path 0.45s var(--ease-out-expo) calc(var(--reveal-delay, 0ms) + 0.4s);
+}
+.deal-row .deal-box {
+  transition: background-color 0.3s ease calc(var(--reveal-delay, 0ms) + 0.35s);
+  background: var(--color-rgb-g);
+}
+html.js .deal-row:not(.is-revealed) .deal-box {
+  background: transparent;
+}
+html.js .deal-row:not(.is-revealed) .deal-box svg {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* FAQ: a conversation. */
+.chat-q {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 1.5rem 1.5rem 1.5rem 0.3rem;
+  background: var(--color-paper-2);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.chat-q:hover {
+  background: #dedbd1;
+}
+.chat-a {
+  width: fit-content;
+  max-width: min(100%, 34rem);
+  margin: 0.6rem 0 1.25rem auto;
+  padding: 1.1rem 1.4rem;
+  border-radius: 1.5rem 1.5rem 0.3rem 1.5rem;
+  background: #2c3cf0;
+  color: #fff;
+}
+
+/* Contact: the wordmark's bars, lit as the form is filled in. */
+.lights {
+  display: none;
+  flex: none;
+  width: min(100%, 13rem);
+  margin-top: 3rem;
+}
+@media (width >= 48rem) {
+  .lights {
+    display: block;
+  }
+}
+.lights rect {
+  fill: var(--color-ink-2);
+  stroke: rgb(244 242 237 / 0.09);
+  transition: fill 0.25s steps(2, end);
+}
+.lights rect[data-lit] {
+  fill: currentColor;
+}
+
+.footer-mark {
+  overflow: hidden;
+  padding-block: 1rem clamp(1rem, 2.5vw, 2.5rem);
+  font-size: min(15.2vw, 15.4rem);
+  line-height: 1;
+}
+
 /* ═══ MOTION ════════════════════════════════════════════════════════════════
    Hidden "before" states apply only once the head script adds `.js`, so content
    is always visible without JavaScript. */

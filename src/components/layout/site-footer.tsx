@@ -73,6 +73,9 @@ export function SiteFooter() {
           </p>
           <p>{siteConfig.brandLine}</p>
         </div>
+        <div className="footer-mark" aria-hidden="true">
+          <Wordmark />
+        </div>
       </div>
     </footer>
   );

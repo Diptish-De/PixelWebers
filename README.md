@@ -153,6 +153,18 @@ The hero stops just short of the full screen so the start of "Selected work" sho
 Visitors can pause the tour or pick a project by name, which stops it there. It also waits while the names are
 hovered or focused, off screen and in background tabs. Screen readers hear "different." once.
 
+### Below the hero
+
+Each home section has one idea, and nothing repeats another's:
+
+- **Work** (`selected-work.tsx`): full-screen panels in each project's hero palette, stacked with `position: sticky`.
+- **Services** (`services-stage.tsx`): one concept brand gains a layer (identity, site, shop, care) per service.
+- **Process** (`process.tsx`): a slider wipes one page from questions to finished site. Plays once on view.
+- **Studio** (`sameness.tsx`, `studio.tsx`): a wall of identical pages with a few that turn out different, then the
+  commitments as a checklist. Founders without a name in `site.ts` are left out.
+- **FAQ**: native `<details>` styled as a conversation.
+- **Contact** (`enquiry-lights.tsx`): the wordmark's bars light up as the enquiry is filled in.
+
 ### Motion
 
 Deliberately small: the hero word, a gentle fade-up as sections enter (CSS, one IntersectionObserver on

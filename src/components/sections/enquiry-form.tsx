@@ -17,6 +17,7 @@ import {
 } from "@/lib/enquiry";
 import { mailtoHref, whatsappHref } from "@/lib/config";
 import { ButtonIconGlyph } from "@/components/ui/button-link";
+import { PROGRESS_EVENT, type EnquiryProgress } from "./enquiry-lights";
 import { PRESELECT_EVENT } from "./start-project-button";
 
 type Status = "idle" | "submitting" | "sent" | "not-configured" | "error";
@@ -90,6 +91,17 @@ export function EnquiryForm() {
     window.addEventListener(PRESELECT_EVENT, onPreselect);
     return () => window.removeEventListener(PRESELECT_EVENT, onPreselect);
   }, []);
+
+  // Light the wordmark's bars above the form: who you are, what you need, your story.
+  useEffect(() => {
+    const open = validateEnquiry(values);
+    const detail: EnquiryProgress = [
+      (open.name ? 0 : 0.5) + (open.email ? 0 : 0.5),
+      open.projectType ? 0 : 1,
+      open.message ? Math.min(0.8, values.message.trim().length / 40) : 1,
+    ];
+    window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail }));
+  }, [values]);
 
   useEffect(() => {
     if (status === "sent" || status === "not-configured") resultRef.current?.focus();

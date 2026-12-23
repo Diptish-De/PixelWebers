@@ -1,7 +1,9 @@
+import { Check } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ConfigSlot } from "@/components/ui/config-slot";
 import { siteConfig, type Founder } from "@/config/site";
+import { Sameness } from "./sameness";
 import { aboutStory, commitments } from "@/data/studio";
 import { testimonials } from "@/data/testimonials";
 import { configuredLinks, isConfigured } from "@/lib/config";
@@ -82,6 +84,8 @@ function FounderCard({ founder, n }: { founder: Founder; n: number }) {
 }
 
 export function Studio() {
+  const founders = siteConfig.founders.filter((f) => isConfigured(f.name));
+
   return (
     <section id="about" data-nav="about" aria-labelledby="about-title" className="section-y">
       <div className="shell">
@@ -95,35 +99,47 @@ export function Studio() {
             <Manifesto text={aboutStory.manifesto} />
           </p>
         </div>
+      </div>
+
+      <Sameness />
+
+      <div className="shell">
 
         <div className="grid-12 mt-20 gap-y-14 md:mt-28">
           <div className="col-span-4 md:col-span-6 lg:col-span-5">
             <p className="t-lead" data-reveal="up">
               {aboutStory.intro}
             </p>
-            <div className="mt-10 grid grid-cols-2 gap-(--gutter)">
-              {siteConfig.founders.map((f, i) => (
-                <FounderCard key={i} founder={f} n={i + 1} />
+            <div className={founders.length > 1 ? "mt-10 grid grid-cols-2 gap-(--gutter)" : "founder-solo mt-10"}>
+              {/* A blank card would undo the trust this section builds, so a founder appears once named. */}
+              {founders.map((f, i) => (
+                <FounderCard key={f.name} founder={f} n={i + 1} />
               ))}
             </div>
           </div>
 
           <div className="col-span-4 md:col-span-6 md:col-start-7 lg:col-span-6 lg:col-start-7">
-            <h3 className="t-label text-fg-muted">Working with us</h3>
-            <ol className="mt-5 border-t border-line">
-              {commitments.map((c, i) => (
-                <li
-                  key={c.index}
-                  className="grid grid-cols-[2.5rem_1fr] gap-x-2 border-b border-line py-5 md:grid-cols-[3rem_1fr_1.3fr] md:gap-x-6"
-                  data-reveal="up"
-                  style={{ "--reveal-delay": `${i * 50}ms` } as CSSProperties}
-                >
-                  <span className="t-label pt-1 tabular-nums text-fg-muted">{c.index}</span>
-                  <p className="text-[1.0625rem] font-medium">{c.title}</p>
-                  <p className="col-start-2 mt-1 text-[0.9375rem] text-fg-muted md:col-start-3 md:mt-0">{c.body}</p>
-                </li>
-              ))}
-            </ol>
+            <div className="deal">
+              <h3 className="t-h2">Our side of the deal</h3>
+              <ol className="mt-8 md:mt-10">
+                {commitments.map((c, i) => (
+                  <li
+                    key={c.index}
+                    className="deal-row"
+                    data-reveal="fade"
+                    style={{ "--reveal-delay": `${i * 140}ms` } as CSSProperties}
+                  >
+                    <span className="deal-box" aria-hidden="true">
+                      <Check strokeWidth={3} />
+                    </span>
+                    <div>
+                      <p className="t-h3">{c.title}</p>
+                      <p className="mt-1.5 max-w-[46ch] text-fg-muted">{c.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
 
             {/* Genuine client testimonials only. Renders nothing until src/data/testimonials.ts has entries. */}
             {testimonials.length ? (
