@@ -3,8 +3,8 @@
 The website for PixelWebers, an independent two-partner digital creative studio based in India.
 _We make digital feel different._
 
-Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Motion ·
-three.js (hero only, loaded on demand) · Lenis (smooth scroll) · Lucide.
+Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Motion
+(form transitions only) · Lucide.
 
 ```bash
 npm install
@@ -30,7 +30,7 @@ they are hidden, and the surrounding UI adapts: no empty links, no empty labels.
 | `site.ts` → `email` | Studio inbox | Email links are hidden. |
 | `site.ts` → `whatsapp` | Number with country code, e.g. `+91 98xxx xxxxx` | WhatsApp links are hidden. |
 | `site.ts` → `socials[]` | Instagram, LinkedIn and Behance URLs | Social links are hidden. |
-| `site.ts` → `founders[]` | Name, role, short bio, photo (`/public/...`), LinkedIn | Typographic "01" and "02" portraits are shown. |
+| `site.ts` → `founders[]` | Name, role, short bio, photo (`/public/...`), LinkedIn | A plain numbered "02" card stands in for the portrait. |
 | `site.ts` → `availability` | e.g. `{ label: "Booking projects for Q3" }` | No availability badge. Set it only when it's true. |
 | `NEXT_PUBLIC_ENQUIRY_ENDPOINT` | Where the form POSTs (see below) | The form says **"Not sent yet"** and offers email, WhatsApp or copy instead. |
 
@@ -65,7 +65,7 @@ All copy and data lives outside the components:
 | `src/config/site.ts` | Brand facts, contact details, founders, socials, navigation, main CTA |
 | `src/data/projects.ts` | Portfolio projects and their case-study content |
 | `src/data/services.ts` | The four service pillars |
-| `src/data/studio.ts` | Principles, "why us" ledger, process steps, commitments, about story |
+| `src/data/studio.ts` | Manifesto and about intro, process steps, "working with us" commitments |
 | `src/data/faqs.ts` | FAQ (also emitted as FAQPage structured data) |
 | `src/data/enquiry-options.ts` | Project types, INR budget ranges, timelines |
 | `src/data/testimonials.ts` | Empty by design: add genuine, approved quotes only |
@@ -75,9 +75,13 @@ All copy and data lives outside the components:
 The four current projects are **self-initiated concepts for fictional brands**. They carry `status: "concept"`,
 and every surface labels them "Concept project". Their visuals are coded compositions
 (`src/components/work/art/`), so there are no stock photos. The JPEGs in `/public/work/<slug>/`
-(`cover.jpg` 2125×1462, `mobile.jpg` 1221×1528) are renders of that same coded art. Real image files are what
-the WebGL hover effect distorts. If you change a composition, re-export its JPEGs, or remove the project's
-`images` entry to fall back to the live coded art.
+(`cover.jpg` 2125×1462, `mobile.jpg` 1221×1528) are renders of that same coded art, served through
+`next/image`. If you change a composition, re-export its JPEGs, or remove the project's `images` entry to fall
+back to the live coded art.
+
+The home grid shows each project's `cardVariant` (wide `cover` or tall `mobile` set), alternating in a
+four-step zig-zag. A project's `art` key also picks its voice in the hero headline (see below), so a new
+project needs a matching `.dw-<art>` style in `globals.css` to join the rotation.
 
 To add real client work:
 
@@ -90,8 +94,8 @@ Detail pages are generated statically from `generateStaticParams`.
 
 ### Testimonials
 
-`<Testimonials />` renders nothing while `src/data/testimonials.ts` is empty. Add quotes there, with the client's
-permission, and it appears below the "What you can expect" commitments.
+Nothing renders while `src/data/testimonials.ts` is empty. Add quotes there, with the client's permission, and
+they appear below the "Working with us" commitments in the About section.
 
 ---
 
@@ -109,43 +113,44 @@ src/
   components/
     layout/            header, mobile menu, footer
     sections/          one file per home-page section (+ small client islands)
-    work/              home work rail, work index, case-study body, coded project art
-    three/             the WebGL hero ("Fig. 01: live subpixels")
-    motion/            intro, smooth scroll, cursor, kinetic type, image distortion, page transitions, reveals
-    ui/                buttons, section label, config slot
-    brand/             wordmark and monogram
+    work/              project card, case-study body, coded project art
+    motion/            page transitions, scroll reveals
+    ui/                buttons, config slot
+    brand/             wordmark and triad
   assets/fonts/        static TTFs for the generated Open Graph image (OFL)
 ```
 
+The home page is six sections: hero, selected work, services (with the process), about (manifesto, founders,
+working commitments), FAQ and contact.
+
 - **Server-first.** Sections are Server Components. Client code is limited to islands: the header, mobile
-  menu, accordions, form, the WebGL hero, the work rail and the motion components.
-- **Design tokens** live in `src/app/globals.css`: `@theme` colours and fonts, a fluid type scale (`t-mega` to
-  `t-label`), and two surface themes (`.theme-dark`, `.theme-light`) that set `--bg`, `--fg`, `--line` and so
-  on. Components use `bg-bg`, `text-fg` and `border-line`, so they work on either surface. The palette is
-  near-black "void" and warm "bone", with the red, green and blue of a screen subpixel as the only accents.
-- **Type.** Archivo (variable, with a width axis from 62 to 125) for display, Geist for text, Geist Mono for
-  labels, all through `next/font`. Kinetic headlines stretch individual letters along the width axis near the
-  cursor.
+  menu, the hero word, the "start a project" buttons and the form.
+- **Design tokens** live in `src/app/globals.css`: `@theme` colours and fonts, a fluid type scale (`t-hero` to
+  `t-label`), and a `.theme-dark` surface (contact and footer) that resets `--bg`, `--fg`, `--line` and so on.
+  Components use `bg-bg`, `text-fg` and `border-line`, so they work on either surface. The palette is warm
+  paper and ink. Colour comes from the projects themselves and the red, green and blue triad in the wordmark.
+- **Type.** Instrument Sans for everything, Instrument Serif for the odd accent, Archivo for the wordmark, all
+  through `next/font`. Space Grotesk, Geist and Silkscreen are loaded only for the hero word and the projects'
+  identity boards.
+
+### The hero word
+
+"We make digital feel _different._" The last word is set in each project's own typeface and colour in turn
+(Aurelle's serif, Ledgerline's grotesk, Halden's sans, Odd Hours' condensed caps), then in a pixel face for
+PixelWebers itself, with a small caption naming whose voice it is (`sections/different-word.tsx`, styles under
+`.dw-*` in `globals.css`). Every version sits in one grid cell, so the line never reflows and all fonts load up
+front. It pauses under the pointer, off screen and in background tabs. Screen readers hear "different." once.
 
 ### Motion
 
-| Piece | Where | Notes |
-| --- | --- | --- |
-| Loader | `motion/preloader.tsx`, `motion/loader-script.ts` | A counter and a grid of RGB tiles, once per browser session (`sessionStorage`): reloads and later visits skip it. Plain HTML plus an inline script, so it counts from the first paint, not after hydration. It tracks real progress (fonts, the parsed page, the hero's first 3D frame, so the hero is revealed whole) and is capped at 4s. |
-| WebGL hero | `three/hero-scene.tsx`, `three/hero-gl.ts` | three.js is imported statically, so it downloads with the home page's first scripts instead of after hydration (other pages never load it). Named three.js imports let the bundler drop what the scene doesn't use, shaders compile off the main thread (`compileAsync`), and phones render at 30fps with lighter geometry. Pauses off screen and in background tabs, caps the pixel ratio, and falls back to a CSS subpixel pattern without WebGL. |
-| Smooth scroll | `motion/smooth-scroll.tsx` | Lenis. Native scroll stays the source of truth, so sticky positioning and find-in-page still work. In-page links go through `scrollToId`, which also moves focus. |
-| Cursor | `motion/cursor.tsx` | Dot and trailing ring, shows "View" or "Next" over projects. Mouse and trackpad only. |
-| Image distortion | `motion/distort-image.tsx` | A short-lived WebGL layer while a project image is hovered: at most one extra GL context at a time. |
-| Work rail | `work/work-rail.tsx` | Pinned horizontal scroll on large screens, a vertical list otherwise. |
-| Page transitions | `motion/page-transition.tsx` | React `<ViewTransition>`. Project images morph from card to case-study cover. The page animation runs on the root snapshot, which is always viewport-sized, so long pages are never captured at full height. |
+Deliberately small: the hero word, a gentle fade-up as sections enter (CSS, one IntersectionObserver on
+`[data-reveal]`), hover states, and page transitions (React `<ViewTransition>`: project images travel from card
+to case-study cover; the page itself cross-fades on the viewport-sized root snapshot). Content is hidden only
+after a tiny head script confirms JavaScript is running, so the site reads fine without JS.
 
-Scroll reveals are CSS, driven by one IntersectionObserver (`[data-reveal]`). Content is hidden only after a tiny
-head script confirms JavaScript is running, so the site reads fine without JS.
-
-**Reduced motion** (`prefers-reduced-motion: reduce`): the loader shows without movement and leaves without the falling tiles, no Lenis (native scrolling), no custom cursor,
-no image distortion and no pinned rail. The hero renders a single still frame, and transitions are instant.
-Touch devices never get the cursor or the distortion. Keyboard focus is visible throughout. The skip link,
-menu focus trap and in-page links all move focus correctly.
+**Reduced motion** (`prefers-reduced-motion: reduce`): the hero word stays on its first version, reveals and
+transitions are instant, and in-page scrolling jumps instead of gliding. Keyboard focus is visible throughout,
+and the skip link and menu focus trap move focus correctly.
 - **Partial Prefetching.** `/work/[slug]` reads `params` inside a `<Suspense>` boundary, so the shared App Shell
   stays URL-independent. Project links use `prefetch` to load the case study ahead of the click.
 - **SEO.** Per-page metadata and canonicals, a generated Open Graph image, a sitemap, robots, and Organization
@@ -157,6 +162,5 @@ menu focus trap and in-page links all move focus correctly.
   shell streams before `notFound()` runs. A [Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy)
   slug check can return a hard 404 if needed.
 - The founders, contact details and domain are placeholders until filled in, and nothing is indexed until the domain is set.
-- The motion work was checked in headless Chrome with software WebGL (SwiftShader), not on real GPUs. Before
-  launch, check the WebGL hero and page transitions on real devices: a low-end Android phone, an iPhone in
-  Safari, and Firefox. Browsers without View Transitions simply navigate without the animation.
+- Browsers without View Transitions simply navigate without the animation, and browsers without
+  `::details-content` open FAQ answers instantly instead of smoothly.

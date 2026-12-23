@@ -9,6 +9,6 @@ export type Testimonial = {
 
 /**
  * Genuine client testimonials only, added with the client's permission.
- * While this list is empty, the site shows the "What you can expect" commitments instead.
+ * While this list is empty, nothing renders; entries appear under "Working with us" in the About section.
  */
 export const testimonials: Testimonial[] = [];

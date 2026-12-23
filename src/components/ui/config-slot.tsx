@@ -10,7 +10,7 @@ export function ConfigSlot({ label, className }: { label: string; className?: st
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 border border-dashed border-current px-2 py-1 font-display text-[0.6875rem] font-medium uppercase tracking-[0.08em] opacity-60",
+        "inline-flex items-center gap-2 border border-dashed border-current px-2 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.08em] opacity-60",
         className,
       )}
       title="Placeholder — set this value in src/config/site.ts"

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { RollLabel } from "@/components/ui/button-link";
 import { cn } from "@/lib/cn";
 
 /** Tracks which home-page area is in view. Sections opt in with `data-nav="<section>"`. */
@@ -42,18 +41,18 @@ export function NavList({ active }: { active: string | null }) {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "group relative flex items-center gap-2 px-3 py-2 font-display text-[0.9375rem] font-semibold tracking-[-0.005em] transition-opacity duration-300",
-                isActive ? "opacity-100" : "opacity-70 hover:opacity-100",
+                "relative flex items-center gap-2 px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-300",
+                isActive ? "text-fg" : "text-fg-muted hover:text-fg",
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "inline-block size-1.5 rounded-full bg-current transition-all duration-500 ease-[var(--ease-out-expo)]",
-                  isActive ? "scale-100 opacity-100" : "scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-60",
+                  "inline-block size-1.5 rounded-full bg-current transition-transform duration-300",
+                  isActive ? "scale-100" : "scale-0",
                 )}
               />
-              <RollLabel>{item.label}</RollLabel>
+              {item.label}
             </Link>
           </li>
         );

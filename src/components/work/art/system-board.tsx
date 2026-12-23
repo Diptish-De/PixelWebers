@@ -3,8 +3,8 @@ import type { Project } from "@/data/projects";
 
 const familyVar = {
   serif: { fontFamily: "var(--font-serif)", fontStyle: "italic" as const, fontWeight: 400 },
-  display: { fontFamily: "var(--font-display)", fontWeight: 700 },
-  sans: { fontFamily: "var(--font-sans)", fontWeight: 500 },
+  display: { fontFamily: "var(--font-grotesk)", fontWeight: 600 },
+  sans: { fontFamily: "var(--font-geist)", fontWeight: 500 },
 };
 
 /** Container-relative size, scaled by --k so the board stays legible when stacked on small screens. */
@@ -58,7 +58,7 @@ export function SystemBoard({ project }: { project: Project }) {
           </div>
           <div style={{ borderTop: `1px solid currentColor`, paddingTop: k(1.4), opacity: 0.85 }}>
             <p style={{ fontFamily: "var(--font-display)", fontSize: k(1.05) }}>Body · {typography.body}</p>
-            <p style={{ fontFamily: typography.body === "Instrument Serif" ? "var(--font-serif)" : "var(--font-sans)", fontSize: k(1.2), lineHeight: 1.45, marginTop: k(0.6), opacity: 0.8 }}>
+            <p style={{ fontFamily: typography.body === "Instrument Serif" ? "var(--font-serif)" : "var(--font-geist)", fontSize: k(1.2), lineHeight: 1.45, marginTop: k(0.6), opacity: 0.8 }}>
               ABCDEFGHIJKLMNOPQRSTUVWXYZ
               <br />
               abcdefghijklmnopqrstuvwxyz 0123456789

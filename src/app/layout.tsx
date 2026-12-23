@@ -1,34 +1,62 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist, Instrument_Sans, Instrument_Serif, Silkscreen, Space_Grotesk } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Cursor } from "@/components/motion/cursor";
-import { Preloader } from "@/components/motion/preloader";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { revealBootScript } from "@/components/motion/reveal-script";
-import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { siteConfig } from "@/config/site";
 import { configuredSocials, contact, getSiteUrl, isDomainConfigured } from "@/lib/config";
 import "./globals.css";
 
-/** Display face. The width axis (62–125) drives the kinetic type. */
-const display = Archivo({
+/** Text face: headings and body. */
+const sans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--nf-instrument-sans",
+  display: "swap",
+});
+
+/** Accent face, and Aurelle's voice in the hero word. */
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--nf-instrument-serif",
+  display: "swap",
+});
+
+/** The wordmark's face (width axis), and Odd Hours' voice in the hero word. */
+const brand = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--nf-archivo",
   display: "swap",
 });
 
-const sans = Geist({
+/*
+ * Project typefaces for the hero word and the identity boards. Not preloaded: the hero keeps
+ * every version of the word in the page (hidden), so they still arrive before they are shown.
+ */
+const grotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-geist",
+  weight: "600",
+  variable: "--nf-space-grotesk",
   display: "swap",
+  preload: false,
 });
 
-const mono = Geist_Mono({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--nf-geist",
   display: "swap",
+  preload: false,
+});
+
+const pixel = Silkscreen({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--nf-silkscreen",
+  display: "swap",
+  preload: false,
 });
 
 const title = `${siteConfig.name} | ${siteConfig.tagline}`;
@@ -65,8 +93,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050506",
-  colorScheme: "dark",
+  themeColor: "#f4f2ed",
+  colorScheme: "light",
 };
 
 function OrganizationJsonLd() {
@@ -93,22 +121,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      className={`${sans.variable} ${serif.variable} ${brand.variable} ${grotesk.variable} ${geist.variable} ${pixel.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: revealBootScript }} />
       </head>
-      <body className="theme-dark">
-        <Preloader />
+      <body>
         <SiteHeader />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
         <SiteFooter />
-        <div className="grain" aria-hidden="true" />
-        <Cursor />
-        <SmoothScroll />
         <RevealObserver />
         <OrganizationJsonLd />
       </body>

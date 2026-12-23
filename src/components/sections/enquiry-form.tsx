@@ -16,9 +16,8 @@ import {
   type EnquiryInput,
 } from "@/lib/enquiry";
 import { mailtoHref, whatsappHref } from "@/lib/config";
-import { cn } from "@/lib/cn";
-import { ButtonInner } from "@/components/ui/button-link";
-import { PRESELECT_EVENT } from "./services-accordion";
+import { ButtonIconGlyph } from "@/components/ui/button-link";
+import { PRESELECT_EVENT } from "./start-project-button";
 
 type Status = "idle" | "submitting" | "sent" | "not-configured" | "error";
 
@@ -36,9 +35,13 @@ const FIELD_ORDER: EnquiryField[] = ["name", "email", "projectType", "message"];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+/**
+ * The error line keeps its space even when empty. If it appeared on blur instead, clicking "Send"
+ * from an empty field would push the button out from under the pointer and the click would be lost.
+ */
 function FieldError({ id, message }: { id: string; message?: string }) {
   return (
-    <p id={id} className={cn("mt-2 min-h-5 text-[0.875rem] text-[#ff8a80]", !message && "sr-only")} aria-live="off">
+    <p id={id} className="mt-1.5 min-h-5 text-[0.875rem] leading-5 text-[#ff8a80]" aria-live="off">
       {message ? (
         <>
           <span aria-hidden="true">— </span>
@@ -185,28 +188,28 @@ export function EnquiryForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="rounded-[6px] border border-line bg-night-2 p-6 outline-none md:p-10"
+            className="rounded-[4px] border border-line bg-surface p-6 outline-none md:p-10"
           >
             {status === "sent" ? (
               <>
-                <span className="grid size-12 place-items-center rounded-full bg-rgb-g text-void" aria-hidden="true">
+                <span className="grid size-12 place-items-center rounded-full bg-rgb-g text-ink" aria-hidden="true">
                   <Check className="size-6" strokeWidth={2} />
                 </span>
                 <h3 className="t-h2 mt-8 text-fg">
-                  Thank you, <span className="t-wide chroma-soft">{values.name.trim().split(" ")[0]}.</span>
+                  Thank you, <span className="font-serif italic">{values.name.trim().split(" ")[0]}.</span>
                 </h3>
                 <p className="t-lead mt-4 max-w-[44ch] text-fg-muted">
                   Your message is with us. One of the founders will reply to{" "}
                   <span className="text-fg">{values.email.trim()}</span>.
                 </p>
-                <button type="button" onClick={reset} className="t-label link-underline-static mt-10 pb-0.5 text-fg">
+                <button type="button" onClick={reset} className="t-label link-static mt-10 text-fg">
                   Send another enquiry
                 </button>
               </>
             ) : (
               <>
                 <p className="t-label flex items-center gap-2 text-rgb-r">
-                  <span className="live-dot inline-block size-1.5 rounded-full bg-rgb-r" aria-hidden="true" />
+                  <span className="inline-block size-1.5 rounded-full bg-rgb-r" aria-hidden="true" />
                   Not sent yet
                 </p>
                 <h3 className="t-h2 mt-6 text-fg">Almost there.</h3>
@@ -218,20 +221,21 @@ export function EnquiryForm() {
                 <div className="mt-8 flex flex-wrap gap-3">
                   {mail ? (
                     <a href={mail} className="btn btn-solid">
-                      <ButtonInner icon={<Mail className="no-turn" strokeWidth={1.75} />}>Send via email</ButtonInner>
+                      Send via email<ButtonIconGlyph icon={<Mail className="no-move" strokeWidth={1.75} aria-hidden="true" />} />
                     </a>
                   ) : null}
                   {whatsapp ? (
                     <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                      <ButtonInner icon={<MessageCircle className="no-turn" strokeWidth={1.75} />}>Send via WhatsApp</ButtonInner>
+                      Send via WhatsApp<ButtonIconGlyph icon={<MessageCircle className="no-move" strokeWidth={1.75} aria-hidden="true" />} />
                     </a>
                   ) : null}
                   <button type="button" onClick={copy} className="btn btn-ghost">
-                    <ButtonInner
-                      icon={copied ? <Check className="no-turn" strokeWidth={1.75} /> : <Copy className="no-turn" strokeWidth={1.75} />}
-                    >
-                      {copied ? "Copied" : "Copy message"}
-                    </ButtonInner>
+                    {copied ? "Copied" : "Copy message"}
+                    {copied ? (
+                      <Check className="no-move" strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Copy className="no-move" strokeWidth={1.75} aria-hidden="true" />
+                    )}
                   </button>
                 </div>
                 {!mail && !whatsapp && process.env.NODE_ENV !== "production" ? (
@@ -241,7 +245,7 @@ export function EnquiryForm() {
                     <code className="text-fg">NEXT_PUBLIC_ENQUIRY_ENDPOINT</code> to deliver enquiries directly.
                   </p>
                 ) : null}
-                <button type="button" onClick={() => setStatus("idle")} className="t-label link-underline-static mt-10 pb-0.5 text-fg">
+                <button type="button" onClick={() => setStatus("idle")} className="t-label link-static mt-10 text-fg">
                   Edit enquiry
                 </button>
               </>
@@ -258,7 +262,7 @@ export function EnquiryForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5, ease: EASE }}
-            className="grid gap-x-(--gutter) gap-y-8 md:grid-cols-2"
+            className="grid gap-x-(--gutter) gap-y-6 md:grid-cols-2"
           >
             <p id={`${uid}-required-note`} className="text-[0.875rem] text-fg-muted md:col-span-2">
               Fields marked optional can be skipped. Everything else helps us reply properly.
@@ -363,7 +367,6 @@ export function EnquiryForm() {
                       className="chip-input peer absolute inset-0 size-full cursor-pointer opacity-0"
                     />
                     <span className="chip">
-                      <span className="chip-dot" aria-hidden="true" />
                       {p.label}
                     </span>
                   </label>
@@ -391,7 +394,6 @@ export function EnquiryForm() {
                       className="chip-input peer absolute inset-0 size-full cursor-pointer opacity-0"
                     />
                     <span className="chip">
-                      <span className="chip-dot" aria-hidden="true" />
                       {b.label}
                     </span>
                   </label>
@@ -430,7 +432,7 @@ export function EnquiryForm() {
                   {serverError} Please try again{mail ? ", or email us directly" : ""}.
                 </p>
                 {mail ? (
-                  <a href={mail} className="t-label link-underline-static mt-3 inline-block pb-0.5 text-fg">
+                  <a href={mail} className="t-label link-static mt-3 inline-block text-fg">
                     Send via email instead
                   </a>
                 ) : null}
@@ -442,17 +444,12 @@ export function EnquiryForm() {
                 We only use your details to reply to this enquiry.
               </p>
               <button type="submit" className="btn btn-solid self-start sm:self-auto" disabled={status === "submitting"} aria-disabled={status === "submitting"}>
-                <ButtonInner
-                  icon={
-                    status === "submitting" ? (
-                      <Loader2 className="no-turn animate-spin" strokeWidth={1.75} />
-                    ) : (
-                      <ArrowRight strokeWidth={1.75} />
-                    )
-                  }
-                >
-                  {status === "submitting" ? "Sending…" : "Send enquiry"}
-                </ButtonInner>
+                {status === "submitting" ? "Sending…" : "Send enquiry"}
+                {status === "submitting" ? (
+                  <Loader2 className="no-move animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+                )}
               </button>
             </div>
           </motion.form>

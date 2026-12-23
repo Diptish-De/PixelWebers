@@ -13,14 +13,14 @@ export function Triad({ className }: { className?: string }) {
 
 /**
  * The PixelWebers wordmark: lowercase "pixelwebers" in heavy, slightly condensed Archivo,
- * closed by the RGB triad. On hover the bars split apart like misaligned subpixels.
+ * closed by the RGB triad. On hover the bars step out of line like misaligned subpixels.
  * Size it with font-size; everything scales in em.
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "group/wm inline-flex items-baseline font-display font-extrabold leading-none tracking-[-0.035em] [font-variation-settings:'wdth'_88]",
+        "group/wm inline-flex items-baseline font-brand font-extrabold leading-none tracking-[-0.035em] [font-variation-settings:'wdth'_88]",
         className,
       )}
     >

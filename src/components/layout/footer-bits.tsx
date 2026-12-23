@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import { getLenis } from "@/components/motion/smooth-scroll";
 import { siteConfig } from "@/config/site";
 
 /** Studio local time, a small human detail for clients in other time zones. Client-only. */
@@ -34,28 +33,14 @@ export function BackToTop() {
     <button
       type="button"
       onClick={() => {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const lenis = getLenis();
-        if (lenis) lenis.scrollTo(0, { duration: 1.6 });
-        else window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        window.scrollTo({ top: 0 });
         // Return keyboard focus to the top of the document.
-        window.setTimeout(() => document.querySelector<HTMLElement>("#main")?.focus({ preventScroll: true }), reduce ? 0 : 1600);
+        document.querySelector<HTMLElement>("#main")?.focus({ preventScroll: true });
       }}
-      className="group t-label inline-flex items-center gap-3 text-fg"
+      className="group grid size-11 place-items-center rounded-full shadow-[inset_0_0_0_1px_var(--line)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--fg)]"
+      aria-label="Back to top"
     >
-      Back to top
-      <span className="relative grid size-10 place-items-center overflow-hidden rounded-full bg-fg text-bg">
-        <ArrowUp
-          className="size-4 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-10 group-focus-visible:-translate-y-10"
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-        <ArrowUp
-          className="absolute left-3 top-3 size-4 translate-y-10 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0 group-focus-visible:translate-y-0"
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-      </span>
+      <ArrowUp className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.75} aria-hidden="true" />
     </button>
   );
 }

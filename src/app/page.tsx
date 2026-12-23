@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/motion/page-transition";
-import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
-import { Expectations } from "@/components/sections/expectations";
 import { Faq } from "@/components/sections/faq";
 import { Hero } from "@/components/sections/hero";
-import { Manifesto } from "@/components/sections/manifesto";
-import { Philosophy } from "@/components/sections/philosophy";
-import { Process } from "@/components/sections/process";
 import { SelectedWork } from "@/components/sections/selected-work";
 import { Services } from "@/components/sections/services";
-import { Why } from "@/components/sections/why";
+import { Studio } from "@/components/sections/studio";
 import { faqs } from "@/data/faqs";
 
 export const metadata: Metadata = {
@@ -41,14 +36,9 @@ export default function HomePage() {
       <PageTransition />
       <div>
         <Hero />
-        <Manifesto />
         <SelectedWork />
         <Services />
-        <Philosophy />
-        <Process />
-        <Why />
-        <About />
-        <Expectations />
+        <Studio />
         <Faq />
         <Contact />
         <FaqJsonLd />
