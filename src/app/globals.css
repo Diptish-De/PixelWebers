@@ -907,25 +907,67 @@ html.js .ha[data-on] .ha-loose {
   visibility: visible;
 }
 
-/* Process: each stage wipes over the one before as --p goes 0 → 4. */
-.pr-layer {
-  --f: clamp(0, var(--p) - var(--n) + 1, 1);
+/* Process: five pieces that change in place. process-morph.tsx writes the custom properties. */
+.mo-piece {
   position: absolute;
+  border-width: 0.2cqw;
+}
+.mo-piece > * {
+  position: absolute;
+}
+.mo-note {
   inset: 0;
-  clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0);
+  width: 23cqw;
+  font-style: italic;
+  line-height: 1.08;
+  opacity: var(--note);
 }
-.pr-layer::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: calc(var(--f) * 100% - 3px);
-  width: 3px;
-  background: var(--color-rgb-r);
-  opacity: calc((1 - var(--f)) * 40);
+.mo-page {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+  opacity: var(--page);
 }
-.pr-dots {
-  background-image: radial-gradient(rgb(244 242 237 / 0.14) 0.14cqw, transparent 0.16cqw) !important;
-  background-size: 2.4cqw 2.4cqw !important;
+.mo-part {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  white-space: nowrap;
+  opacity: var(--part);
+}
+.mo-part p {
+  white-space: normal;
+}
+.mo-tag {
+  left: -0.2cqw;
+  bottom: 100%;
+  background: #2ee59d;
+  color: #141413;
+  font-family: ui-monospace, monospace;
+  opacity: var(--tag);
+}
+.mo-lines {
+  stroke: var(--line);
+  stroke-width: 2.4;
+}
+.mo-lines > *,
+.mo-links > * {
+  stroke-dasharray: 1;
+}
+.mo-lines > * {
+  stroke-dashoffset: calc(1 - var(--draw));
+}
+.mo-links {
+  opacity: min(1, var(--links) * 4);
+}
+.mo-links > * {
+  stroke-dashoffset: calc(1 - var(--links));
+}
+/* Colour floods in from the bottom. */
+.mo-paint {
+  clip-path: inset(calc((1 - var(--paint)) * 100%) 0 0 0);
 }
 .pr-range {
   appearance: none;
@@ -1007,19 +1049,6 @@ html:not(.js) .same-tile[data-turned] .same-card {
   }
 }
 
-/* A single founder card reads side by side. */
-@media (width >= 30rem) {
-  .founder-solo > article {
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    column-gap: var(--gutter);
-    align-content: end;
-  }
-  .founder-solo > article > :first-child {
-    grid-row: 1 / span 6;
-  }
-}
-
 /* Studio: the promises, ticked off as they come into view. */
 .deal {
   background: #fff;
@@ -1056,33 +1085,268 @@ html.js .deal-row:not(.is-revealed) .deal-box svg {
   clip-path: inset(0 100% 0 0);
 }
 
-/* FAQ: a conversation. */
-.chat-q {
+/* FAQ: a chat app. Phones get one window with the questions as a swipeable row above the keyboard;
+   wider screens get the list down the side. */
+.chat {
+  display: grid;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  height: min(46rem, 86svh);
+  min-height: 32rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2rem 5rem -2.5rem rgb(20 20 19 / 0.35);
+}
+.chat-list ul {
   display: flex;
-  width: fit-content;
-  max-width: 100%;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.75rem 1rem 0;
+  scrollbar-width: none;
+}
+.chat-pick {
+  white-space: nowrap;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #2c3cf0;
+  color: #2c3cf0;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+.chat-pick[data-asked] {
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-muted);
+}
+.chat-pick:focus-visible {
+  outline-offset: -2px;
+}
+.chat-preview {
+  display: none;
+}
+/* On phones the window's three rows and the question row share one column. */
+.chat {
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+}
+.chat-window {
+  display: contents;
+}
+.chat-list {
+  grid-row: 3;
+  min-width: 0;
+}
+.chat-head {
+  grid-row: 1;
+  display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.25rem;
-  border-radius: 1.5rem 1.5rem 1.5rem 0.3rem;
+  gap: 0.8rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.chat-head button:disabled {
+  visibility: hidden;
+}
+.chat-avatar {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding-bottom: 0.85rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.chat-avatar i {
+  width: 4px;
+  height: 0.7rem;
+  background: var(--color-rgb-r);
+}
+.chat-avatar i:nth-child(2) {
+  height: 0.9rem;
+  background: var(--color-rgb-g);
+}
+.chat-avatar i:nth-child(3) {
+  height: 1.1rem;
+  background: var(--color-rgb-b);
+}
+.chat-log {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 1.25rem 1rem;
   background: var(--color-paper-2);
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
 }
-.chat-q:hover {
-  background: #dedbd1;
+.chat-log:focus-visible {
+  outline-offset: -3px;
 }
-.chat-a {
-  width: fit-content;
-  max-width: min(100%, 34rem);
-  margin: 0.6rem 0 1.25rem auto;
-  padding: 1.1rem 1.4rem;
-  border-radius: 1.5rem 1.5rem 0.3rem 1.5rem;
+.chat-msg {
+  flex: none;
+  align-self: flex-start;
+  max-width: min(86%, 32rem);
+  padding: 0.7rem 1.05rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transform-origin: 0 100%;
+}
+.chat-msg[data-from="you"] {
+  align-self: flex-end;
   background: #2c3cf0;
   color: #fff;
+  transform-origin: 100% 100%;
+}
+.chat-msg[data-tail] {
+  margin-bottom: 0.7rem;
+  border-bottom-left-radius: 0.3rem;
+}
+.chat-msg[data-from="you"][data-tail] {
+  border-bottom-left-radius: 1.25rem;
+  border-bottom-right-radius: 0.3rem;
+}
+html.js .chat-msg {
+  animation: chat-in 0.35s var(--ease-out-expo);
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.92);
+  }
+}
+.chat-action {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0.6rem 0 0.2rem;
+  padding-inline: 1.1rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.chat-typing {
+  display: flex;
+  gap: 0.3rem;
+  padding-block: 1.05rem;
+}
+.chat-typing i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-stone);
+  animation: chat-dot 1.1s ease-in-out infinite;
+}
+.chat-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.chat-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.25rem);
+  }
+}
+.chat-compose {
+  grid-row: 4;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.chat-compose input {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  padding-inline: 1.2rem;
+  border-radius: 999px;
+  background: var(--color-paper-2);
+}
+.chat-compose input::placeholder {
+  color: var(--color-stone);
+}
+.chat-compose button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #2c3cf0;
+  color: #fff;
+  transition: background-color 0.2s ease;
+}
+.chat-compose button:disabled {
+  background: var(--color-paper-2);
+  color: var(--color-stone);
+}
+@media (width >= 48rem) {
+  .chat {
+    grid-template: minmax(0, 1fr) / minmax(16rem, 23rem) minmax(0, 1fr);
+  }
+  .chat-window {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .chat-list {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--line);
+  }
+  .chat-list ul {
+    display: block;
+    flex: 1;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    padding: 0 0.5rem 0.5rem;
+  }
+  .chat-pick {
+    display: block;
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    border-radius: 0.75rem;
+    box-shadow: none;
+    color: var(--fg);
+    white-space: normal;
+    transition: background-color 0.2s ease;
+  }
+  .chat-pick:hover {
+    background: var(--color-paper-2);
+  }
+  .chat-pick[data-asked] {
+    box-shadow: none;
+  }
+  .chat-preview {
+    display: block;
+    overflow: hidden;
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chat-log {
+    padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .chat-compose {
+    grid-row: 3;
+  }
 }
 
 /* Contact: the wordmark's bars, lit as the form is filled in. */

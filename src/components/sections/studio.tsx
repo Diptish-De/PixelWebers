@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { ConfigSlot } from "@/components/ui/config-slot";
 import { siteConfig, type Founder } from "@/config/site";
 import { Sameness } from "./sameness";
 import { aboutStory, commitments } from "@/data/studio";
@@ -36,7 +35,6 @@ function FounderCard({ founder, n }: { founder: Founder; n: number }) {
   const hasRole = isConfigured(founder.role);
   const hasBio = isConfigured(founder.bio);
   const links = configuredLinks(founder.links);
-  const label = `0${n}`;
 
   return (
     <article data-reveal="up" style={{ "--reveal-delay": `${(n - 1) * 80}ms` } as CSSProperties}>
@@ -49,25 +47,16 @@ function FounderCard({ founder, n }: { founder: Founder; n: number }) {
             sizes="(min-width: 768px) 22vw, 50vw"
             className="object-cover"
           />
-        ) : (
-          // A plain, clearly-not-a-photo placeholder until a portrait is added.
-          <div className="absolute inset-0 flex flex-col justify-between p-4 text-fg-muted">
-            <span className="t-label">Partner {label}</span>
-            <span className="text-[clamp(3rem,7vw,6rem)] font-medium leading-none tracking-[-0.05em] text-fg/15" aria-hidden="true">
-              {label}
-            </span>
-            <ConfigSlot label="Portrait" />
-          </div>
-        )}
+        ) : null}
       </div>
-      <h3 className="mt-4 text-[1.0625rem] font-medium">{hasName ? founder.name : `Co-founder ${label}`}</h3>
-      {hasRole ? <p className="text-[0.9375rem] text-fg-muted">{founder.role}</p> : null}
-      {!hasName ? <ConfigSlot label="Name & role" className="mt-2" /> : null}
-      {hasBio ? (
-        <p className="mt-3 text-[0.9375rem] text-fg-muted">{founder.bio}</p>
+      {/* Until a founder's details are added in site.ts, their card stays blank apart from the role. */}
+      {hasName ? (
+        <h3 className="mt-4 text-[1.0625rem] font-medium">{founder.name}</h3>
       ) : (
-        <ConfigSlot label="Short bio" className="mt-2" />
+        <span className="mt-4 block h-[1.7rem] w-3/5 border-b border-fg/30" aria-hidden="true" />
       )}
+      <p className={`text-[0.9375rem] text-fg-muted ${hasName ? "" : "mt-1.5"}`}>{hasRole ? founder.role : "Co-founder"}</p>
+      {hasBio ? <p className="mt-3 text-[0.9375rem] text-fg-muted">{founder.bio}</p> : null}
       {links.length ? (
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.9375rem]">
           {links.map((l) => (
@@ -84,8 +73,6 @@ function FounderCard({ founder, n }: { founder: Founder; n: number }) {
 }
 
 export function Studio() {
-  const founders = siteConfig.founders.filter((f) => isConfigured(f.name));
-
   return (
     <section id="about" data-nav="about" aria-labelledby="about-title" className="section-y">
       <div className="shell">
@@ -110,10 +97,9 @@ export function Studio() {
             <p className="t-lead" data-reveal="up">
               {aboutStory.intro}
             </p>
-            <div className={founders.length > 1 ? "mt-10 grid grid-cols-2 gap-(--gutter)" : "founder-solo mt-10"}>
-              {/* A blank card would undo the trust this section builds, so a founder appears once named. */}
-              {founders.map((f, i) => (
-                <FounderCard key={f.name} founder={f} n={i + 1} />
+            <div className="mt-10 grid grid-cols-2 gap-(--gutter)">
+              {siteConfig.founders.map((f, i) => (
+                <FounderCard key={i} founder={f} n={i + 1} />
               ))}
             </div>
           </div>
