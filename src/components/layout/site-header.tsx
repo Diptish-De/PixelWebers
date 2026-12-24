@@ -65,7 +65,7 @@ export function SiteHeader() {
         <div className="shell flex h-(--nav-h) items-center justify-between gap-6">
           <Link
             href="/"
-            className="site-logo -mx-2.5 px-2.5 py-2 text-[1.35rem]"
+            className="-m-2 p-2 text-[1.35rem]"
             aria-label="PixelWebers, home"
             onClick={() => setMenuOpen(false)}
           >

@@ -487,15 +487,13 @@ body:has(#top[data-world="halden"]) .site-header {
 body:has(#top[data-world="oddhours"]) .site-header {
   transition-delay: 0.6s, 0s, 0s, 0s;
 }
-/* The logo never changes colour. A bar would vanish on cobalt or signal red, so over a project's
-   world the logo sits on its own piece of paper instead. */
-.site-logo {
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
+/* The logo has no background and its bars are always red, green and blue. Only the bar that would
+   vanish into a matching hero shifts shade: a lighter blue on cobalt, a deeper red on orange. */
+body:has(#top[data-world="ledgerline"]) .site-header[data-over-hero] .triad > i:nth-child(3) {
+  background: #8fa8ff;
 }
-body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-over-hero] .site-logo {
-  background: var(--color-paper);
-  color: var(--color-ink);
+body:has(#top[data-world="oddhours"]) .site-header[data-over-hero] .triad > i:nth-child(1) {
+  background: #b3001b;
 }
 
 .hero-pick {
