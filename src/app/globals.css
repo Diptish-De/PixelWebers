@@ -487,9 +487,15 @@ body:has(#top[data-world="halden"]) .site-header {
 body:has(#top[data-world="oddhours"]) .site-header {
   transition-delay: 0.6s, 0s, 0s, 0s;
 }
-/* The triad's own colours would vanish on cobalt or signal red, so it turns one colour. */
-body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-over-hero] .triad > i {
-  background: var(--fg);
+/* The logo never changes colour. A bar would vanish on cobalt or signal red, so over a project's
+   world the logo sits on its own piece of paper instead. */
+.site-logo {
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+body:has(#top[data-world]:not([data-world="pixelwebers"])) .site-header[data-over-hero] .site-logo {
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .hero-pick {
@@ -705,40 +711,130 @@ html.js .ha[data-on] .ha-loose {
 /* ═══ SECTIONS ══════════════════════════════════════════════════════════════
    Below the hero, each section has one idea of its own. */
 
-/* Work: a stack of posters. */
-.work-panel {
-  height: 100svh;
-  min-height: 36rem;
+/* Work: a slider in one screen. Phones swipe a row of cards; wide screens open one of four strips. */
+.work-track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad-x);
+  padding-inline: var(--pad-x);
+  scrollbar-width: none;
+}
+.work-slide {
+  position: relative;
+  flex: 0 0 86%;
+  height: min(74svh, 34rem);
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: 6px;
   background: var(--bg);
   color: var(--fg);
-  overflow: hidden;
 }
-.work-panel > a {
-  outline-offset: -6px;
+.work-strip {
+  display: none;
 }
-.work-panel > a {
-  grid-template-rows: auto minmax(0, 1fr);
+.work-open {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  outline-offset: -5px;
 }
-@media (width >= 48rem) {
-  .work-panel > a {
-    grid-template-rows: minmax(0, 1fr);
-  }
-}
-@media (height >= 40rem) {
-  .work-panel {
-    position: sticky;
-    top: 0;
-  }
+.work-copy {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.25rem;
 }
 .work-name {
-  font-size: clamp(3.4rem, 7.6vw, 8.5rem);
+  font-size: clamp(2.6rem, 4.6vw, 4.75rem);
   line-height: 0.95;
+}
+.work-arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.work-arrow:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+@media (width >= 48rem) {
+  .work-slider {
+    --strip: clamp(4.5rem, 7.5vw, 8rem);
+    --inner: calc(min(100vw, var(--shell-max)) - 2 * var(--pad-x));
+  }
+  .work-track {
+    max-width: var(--shell-max);
+    margin-inline: auto;
+    overflow: hidden;
+  }
+  .work-slide {
+    flex: 1 1 0;
+    min-width: var(--strip);
+    height: clamp(26rem, 72svh, 46rem);
+    transition: flex-grow 0.8s var(--ease-out-expo);
+  }
+  .work-slide[data-open] {
+    flex-grow: 100;
+  }
+  /* The open side keeps its full width while the strip grows, so nothing inside reflows. */
+  .work-open {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--inner) - 3 * var(--strip) - 2.25rem);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  .work-slide[data-open] .work-open {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.45s ease 0.12s;
+    /* A strip opens on hover, so the click that follows must not fall through to the link. */
+    animation: work-arm 0.5s;
+  }
+  @keyframes work-arm {
+    from,
+    99% {
+      pointer-events: none;
+    }
+  }
+  .work-copy {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding: 1.5rem clamp(1.5rem, 2.4vw, 2.25rem) clamp(1.5rem, 2.4vw, 2.25rem);
+  }
+  .work-strip {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    font-size: clamp(2.2rem, 3.6vw, 3.75rem);
+    line-height: 1;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    outline-offset: -5px;
+  }
+  .work-slide[data-open] .work-strip {
+    visibility: hidden;
+  }
 }
 
 /* Services: a pinned scene. services-stage.tsx writes --q (0 to 3) from the scroll position, and
    --mx / --my (-0.5 to 0.5) from the pointer. */
 .svc-track {
-  height: 340svh;
+  height: 260svh;
 }
 .svc-pin {
   position: sticky;

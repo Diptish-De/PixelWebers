@@ -157,7 +157,8 @@ hovered or focused, off screen and in background tabs. Screen readers hear "diff
 
 Each home section has one idea, and nothing repeats another's:
 
-- **Work** (`selected-work.tsx`): full-screen panels in each project's hero palette, stacked with `position: sticky`.
+- **Work** (`selected-work.tsx`): one screen, one project open and the rest as strips in their hero
+  palette (`work-slider.tsx`); on phones, a row to swipe.
 - **Services** (`services-stage.tsx`): a pinned 3D scene; scrolling drops one layer (identity, site, shop,
   care) per service onto a concept brand and turns the room its colour.
 - **Process** (`process.tsx`): a slider grows the same five pieces from questions into a finished site
