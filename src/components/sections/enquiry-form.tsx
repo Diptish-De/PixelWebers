@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
-import { ArrowRight, Check, ChevronDown, Copy, Loader2, Mail, MessageCircle } from "lucide-react";
-import { budgetRanges, projectTypes, timelines } from "@/data/enquiry-options";
+import { ArrowRight, Check, Copy, Loader2, Mail, MessageCircle } from "lucide-react";
+import { budgetRanges, projectTypes, timelines, type Option } from "@/data/enquiry-options";
 import {
   MESSAGE_MAX,
   enquirySubject,
@@ -36,29 +36,26 @@ const FIELD_ORDER: EnquiryField[] = ["name", "email", "projectType", "message"];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/**
- * The error line keeps its space even when empty. If it appeared on blur instead, clicking "Send"
- * from an empty field would push the button out from under the pointer and the click would be lost.
- */
-function FieldError({ id, message }: { id: string; message?: string }) {
-  return (
-    <p id={id} className="mt-1.5 min-h-5 text-[0.875rem] leading-5 text-[#ff8a80]" aria-live="off">
-      {message ? (
-        <>
-          <span aria-hidden="true">— </span>
-          {message}
-        </>
-      ) : null}
-    </p>
-  );
-}
+/** A gap in the letter. Its width follows what is written, so the sentence closes around it. */
+const gap = (text: string, min: number) => ({ width: `${Math.max(min, Math.min(34, text.length + 1.5))}ch` });
 
-function Label({ htmlFor, children, optional }: { htmlFor?: string; children: React.ReactNode; optional?: boolean }) {
+/** A gap filled from a list. */
+function Choice({
+  options,
+  value,
+  placeholder,
+  ...rest
+}: { options: Option[]; value: string; placeholder: string } & Omit<ComponentProps<"select">, "value">) {
+  const shown = options.find((o) => o.value === value)?.label ?? placeholder;
   return (
-    <label htmlFor={htmlFor} className="t-label flex items-baseline gap-2 text-fg">
-      {children}
-      {optional ? <span className="normal-case tracking-normal text-fg-muted">(optional)</span> : null}
-    </label>
+    <select {...rest} value={value} className="gap gap-choice" data-empty={!value || undefined} style={gap(shown, 4)}>
+      <option value="">{placeholder}</option>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -75,7 +72,6 @@ export function EnquiryForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
   const [copied, setCopied] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Service rows can pre-select a project type.
@@ -130,11 +126,7 @@ export function EnquiryForm() {
     if (invalid.length) {
       setAnnounce(`Please check ${invalid.length === 1 ? "one field" : `${invalid.length} fields`} before sending.`);
       const first = invalid[0];
-      const el =
-        first === "projectType"
-          ? formRef.current?.querySelector<HTMLInputElement>(`input[name="projectType"]`)
-          : document.getElementById(id(first));
-      el?.focus();
+      document.getElementById(id(first))?.focus();
       return;
     }
 
@@ -200,7 +192,7 @@ export function EnquiryForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="rounded-[4px] border border-line bg-surface p-6 outline-none md:p-10"
+            className="outline-none"
           >
             {status === "sent" ? (
               <>
@@ -220,7 +212,7 @@ export function EnquiryForm() {
               </>
             ) : (
               <>
-                <p className="t-label flex items-center gap-2 text-rgb-r">
+                <p className="t-label flex items-center gap-2 text-[#b3261e]">
                   <span className="inline-block size-1.5 rounded-full bg-rgb-r" aria-hidden="true" />
                   Not sent yet
                 </p>
@@ -266,7 +258,6 @@ export function EnquiryForm() {
         ) : (
           <motion.form
             key="form"
-            ref={formRef}
             noValidate
             onSubmit={onSubmit}
             aria-describedby={`${uid}-required-note`}
@@ -274,171 +265,120 @@ export function EnquiryForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5, ease: EASE }}
-            className="grid gap-x-(--gutter) gap-y-6 md:grid-cols-2"
           >
-            <p id={`${uid}-required-note`} className="text-[0.875rem] text-fg-muted md:col-span-2">
-              Fields marked optional can be skipped. Everything else helps us reply properly.
+            <p id={`${uid}-required-note`} className="sr-only">
+              Company, timeline and budget are optional.
             </p>
-
-            <div>
-              <Label htmlFor={id("name")}>Full name</Label>
-              <input
-                id={id("name")}
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                className="field-input"
-                placeholder="Your name"
-                value={values.name}
-                onChange={(e) => set("name", e.target.value)}
-                onBlur={() => blur("name")}
-                aria-invalid={errors.name ? true : undefined}
-                aria-describedby={errId("name")}
-              />
-              <FieldError id={errId("name")} message={errors.name} />
-            </div>
-
-            <div>
-              <Label htmlFor={id("email")}>Email address</Label>
-              <input
-                id={id("email")}
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                required
-                className="field-input"
-                placeholder="name@company.com"
-                value={values.email}
-                onChange={(e) => set("email", e.target.value)}
-                onBlur={() => blur("email")}
-                aria-invalid={errors.email ? true : undefined}
-                aria-describedby={errId("email")}
-              />
-              <FieldError id={errId("email")} message={errors.email} />
-            </div>
-
-            <div>
-              <Label htmlFor={id("company")} optional>
-                Company / brand
-              </Label>
-              <input
-                id={id("company")}
-                name="company"
-                type="text"
-                autoComplete="organization"
-                className="field-input"
-                placeholder="What should we call your business?"
-                value={values.company}
-                onChange={(e) => set("company", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor={id("timeline")} optional>
-                Expected timeline
-              </Label>
-              <div className="relative">
-                <select
+            <div className="letter">
+              <p>
+                Hi, I&apos;m{" "}
+                <input
+                  id={id("name")}
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  className="gap"
+                  aria-label="Your name"
+                  placeholder="your name"
+                  style={gap(values.name, 9)}
+                  value={values.name}
+                  onChange={(e) => set("name", e.target.value)}
+                  onBlur={() => blur("name")}
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errId("name")}
+                />{" "}
+                from{" "}
+                <input
+                  id={id("company")}
+                  name="company"
+                  type="text"
+                  autoComplete="organization"
+                  className="gap"
+                  aria-label="Company or brand (optional)"
+                  placeholder="company, if any"
+                  style={gap(values.company ?? "", 13)}
+                  value={values.company}
+                  onChange={(e) => set("company", e.target.value)}
+                />
+                . I need help with{" "}
+                <Choice
+                  id={id("projectType")}
+                  name="projectType"
+                  required
+                  aria-label="Project type"
+                  options={projectTypes}
+                  placeholder="choose a project"
+                  value={values.projectType}
+                  onChange={(e) => set("projectType", e.target.value)}
+                  onBlur={() => blur("projectType")}
+                  aria-invalid={errors.projectType ? true : undefined}
+                  aria-describedby={errId("projectType")}
+                />
+                .
+              </p>
+              <div className="mt-4">
+                <label htmlFor={id("message")}>Here&apos;s the idea:</label>
+                <textarea
+                  id={id("message")}
+                  name="message"
+                  rows={3}
+                  required
+                  maxLength={MESSAGE_MAX}
+                  className="gap-lines"
+                  placeholder="what you're building, who it's for, and what would make it a success"
+                  value={values.message}
+                  onChange={(e) => set("message", e.target.value)}
+                  onBlur={() => blur("message")}
+                  aria-invalid={errors.message ? true : undefined}
+                  aria-describedby={errId("message")}
+                />
+              </div>
+              <p className="mt-3">
+                My timeline is{" "}
+                <Choice
                   id={id("timeline")}
                   name="timeline"
-                  className="field-input appearance-none pr-10 [color-scheme:dark]"
-                  value={values.timeline}
+                  aria-label="Expected timeline (optional)"
+                  options={timelines}
+                  placeholder="flexible, or…"
+                  value={values.timeline ?? ""}
                   onChange={(e) => set("timeline", e.target.value)}
-                >
-                  <option value="">Choose a timeline</option>
-                  {timelines.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-5 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
-              </div>
-            </div>
-
-            <fieldset
-              className="md:col-span-2"
-              aria-describedby={errId("projectType")}
-              aria-invalid={errors.projectType ? true : undefined}
-            >
-              <legend className="t-label mb-4 text-fg">Project type</legend>
-              <div className="flex flex-wrap gap-2">
-                {projectTypes.map((p) => (
-                  <label key={p.value} className="relative">
-                    <input
-                      type="radio"
-                      name="projectType"
-                      value={p.value}
-                      checked={values.projectType === p.value}
-                      onChange={() => {
-                        set("projectType", p.value);
-                        setErrors((er) => ({ ...er, projectType: undefined }));
-                      }}
-                      className="chip-input peer absolute inset-0 size-full cursor-pointer opacity-0"
-                    />
-                    <span className="chip">
-                      {p.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <FieldError id={errId("projectType")} message={errors.projectType} />
-            </fieldset>
-
-            <fieldset className="md:col-span-2" aria-describedby={`${uid}-budget-hint`}>
-              <legend className="t-label mb-2 flex items-baseline gap-2 text-fg">
-                Budget range <span className="normal-case tracking-normal text-fg-muted">(optional)</span>
-              </legend>
-              <p id={`${uid}-budget-hint`} className="mb-4 text-[0.875rem] text-fg-muted">
-                Indicative, in INR. It helps us shape the right proposal. It&apos;s not a price list.
+                />{" "}
+                and my budget is{" "}
+                <Choice
+                  id={id("budget")}
+                  name="budget"
+                  aria-label="Budget range in INR (optional)"
+                  options={budgetRanges}
+                  placeholder="open for now"
+                  value={values.budget ?? ""}
+                  onChange={(e) => set("budget", e.target.value)}
+                />
+                . Write back to{" "}
+                <input
+                  id={id("email")}
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  required
+                  className="gap"
+                  aria-label="Your email address"
+                  placeholder="name@company.com"
+                  style={gap(values.email, 19)}
+                  value={values.email}
+                  onChange={(e) => set("email", e.target.value)}
+                  onBlur={() => blur("email")}
+                  aria-invalid={errors.email ? true : undefined}
+                  aria-describedby={errId("email")}
+                />
+                .
               </p>
-              <div className="flex flex-wrap gap-2">
-                {budgetRanges.map((b) => (
-                  <label key={b.value} className="relative">
-                    <input
-                      type="radio"
-                      name="budget"
-                      value={b.value}
-                      checked={values.budget === b.value}
-                      onChange={() => set("budget", b.value)}
-                      className="chip-input peer absolute inset-0 size-full cursor-pointer opacity-0"
-                    />
-                    <span className="chip">
-                      {b.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="md:col-span-2">
-              <div className="flex items-baseline justify-between gap-4">
-                <Label htmlFor={id("message")}>Project description</Label>
-                <span className="text-[0.8125rem] tabular-nums text-fg-muted" aria-hidden="true">
-                  {values.message.length}/{MESSAGE_MAX}
-                </span>
-              </div>
-              <textarea
-                id={id("message")}
-                name="message"
-                rows={5}
-                required
-                maxLength={MESSAGE_MAX}
-                className="field-input"
-                placeholder="What are you building, who is it for, and what would make it a success?"
-                value={values.message}
-                onChange={(e) => set("message", e.target.value)}
-                onBlur={() => blur("message")}
-                aria-invalid={errors.message ? true : undefined}
-                aria-describedby={errId("message")}
-              />
-              <FieldError id={errId("message")} message={errors.message} />
             </div>
 
             {status === "error" && serverError ? (
-              <div className="border border-rgb-r/50 p-4 text-[0.9375rem] md:col-span-2" role="alert">
+              <div className="mt-6 border border-rgb-r/50 p-4 text-[0.9375rem]" role="alert">
                 <p className="text-fg">Your enquiry wasn&apos;t sent.</p>
                 <p className="mt-1 text-fg-muted">
                   {serverError} Please try again{mail ? ", or email us directly" : ""}.
@@ -451,11 +391,8 @@ export function EnquiryForm() {
               </div>
             ) : null}
 
-            <div className="flex flex-col-reverse gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between md:col-span-2">
-              <p className="max-w-sm text-[0.875rem] text-fg-muted">
-                We only use your details to reply to this enquiry.
-              </p>
-              <button type="submit" className="btn btn-solid self-start sm:self-auto" disabled={status === "submitting"} aria-disabled={status === "submitting"}>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button type="submit" className="btn btn-solid" disabled={status === "submitting"} aria-disabled={status === "submitting"}>
                 {status === "submitting" ? "Sending…" : "Send enquiry"}
                 {status === "submitting" ? (
                   <Loader2 className="no-move animate-spin" strokeWidth={1.75} aria-hidden="true" />
@@ -463,6 +400,15 @@ export function EnquiryForm() {
                   <ArrowRight strokeWidth={1.75} aria-hidden="true" />
                 )}
               </button>
+              <p className="text-[0.875rem] text-fg-muted">We only use your details to reply to you.</p>
+            </div>
+            {/* Below the button, so a message appearing never moves it from under the pointer. */}
+            <div className="mt-3 min-h-6 text-[0.9375rem] text-[#b3261e]">
+              {FIELD_ORDER.map((f) => (
+                <p key={f} id={errId(f)}>
+                  {errors[f]}
+                </p>
+              ))}
             </div>
           </motion.form>
         )}

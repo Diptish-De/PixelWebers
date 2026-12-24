@@ -1,126 +1,148 @@
 "use client";
 
-import Image from "next/image";
 import { Check } from "lucide-react";
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Vessel, cq } from "@/components/work/art/primitives";
-import { servicePillars, type ServicePillar } from "@/data/services";
+import { servicePillars } from "@/data/services";
 import { StartProjectButton } from "./start-project-button";
 
-/** Each discipline owns one channel of light; support is the ink that holds them together. */
-const CHANNEL: Record<ServicePillar["id"], string> = {
-  brand: "var(--color-rgb-r)",
-  digital: "var(--color-rgb-g)",
-  commerce: "var(--color-rgb-b)",
-  growth: "var(--color-ink)",
-};
+const LAST = servicePillars.length - 1;
+const clamp = (n: number, max = 1) => Math.max(0, Math.min(max, n));
 
-const SWATCHES = ["#2a2522", "#7e8c6a", "#ebcfc2", "#e3d5c1", "#f6f0e8"];
+const PRODUCTS = [
+  { kind: "vase", name: "Ridge Vase", price: "₹2,400", color: "#7e8c6a", bg: "#e3d5c1" },
+  { kind: "mug", name: "Morning Mug", price: "₹950", color: "#2a2522", bg: "#ebcfc2" },
+  { kind: "bowl", name: "Low Bowl", price: "₹1,350", color: "#d9a48f", bg: "#e9e1d4" },
+] as const;
 
-/** The same (concept) ceramics brand, gaining a layer with every service. */
-function Stage({ level }: { level: number }) {
-  const on = (n: number) => (level >= n ? "" : undefined);
+const plate = (n: number) => ({ "--n": n }) as CSSProperties;
+
+/** One concept brand as four plates in space. `--q` (0 to 3) says how many have landed. */
+function Stack() {
   return (
-    <div className="art svc-stage" aria-hidden="true">
-      {/* 1. Identity */}
-      <div className="svc-brand" data-back={on(1)}>
-        <Vessel kind="vase" color="#46532f" className="svc-mark" />
-        <p style={{ fontFamily: "var(--font-geist)", fontWeight: 700, fontSize: cq(17), letterSpacing: "-0.06em", lineHeight: 1 }}>
-          halden
-        </p>
-        <div className="flex" style={{ gap: cq(1.2), marginTop: cq(5) }}>
-          {SWATCHES.map((c) => (
-            <i key={c} className="block rounded-full" style={{ width: cq(6), height: cq(6), background: c }} />
+    <div className="svc-scene" aria-hidden="true">
+      <div className="svc-turn">
+        <div className="svc-plate svc-p-brand" style={plate(0)}>
+          <Vessel kind="vase" color="#46532f" className="h-[46%]" />
+          <span style={{ fontFamily: "var(--font-geist)", fontWeight: 700, fontSize: cq(17), letterSpacing: "-0.06em", lineHeight: 1 }}>halden</span>
+        </div>
+        <div className="svc-plate svc-p-site" style={plate(1)}>
+          <Image src="/work/halden/cover.jpg" alt="" fill sizes="(min-width: 768px) 60vw, 110vw" />
+        </div>
+        <div className="svc-plate svc-p-shop" style={plate(2)}>
+          {PRODUCTS.map((p) => (
+            <div key={p.name} className="svc-card">
+              <div className="grid flex-1 place-items-center" style={{ background: p.bg }}>
+                <Vessel kind={p.kind} color={p.color} className="h-[17cqw]" />
+              </div>
+              <div style={{ padding: cq(1.6), fontSize: cq(2), lineHeight: 1.3 }}>
+                <p className="font-medium">{p.name}</p>
+                <p>{p.price}</p>
+                <p className="svc-buy">Add to bag</p>
+              </div>
+            </div>
           ))}
         </div>
-      </div>
-      {/* 2. Website */}
-      <div className="svc-layer svc-site" data-on={on(1)}>
-        <Image src="/work/halden/cover.jpg" alt="" fill sizes="(min-width: 1024px) 60vw, 110vw" className="svc-site-img" />
-      </div>
-      {/* 3. Shop */}
-      <div className="svc-layer svc-shop" data-on={on(2)}>
-        <div className="grid place-items-center" style={{ background: "#e3d5c1", height: cq(27) }}>
-          <Vessel kind="vase" color="#7e8c6a" className="h-[82%]" />
+        <div className="svc-plate svc-p-care" style={plate(3)}>
+          {servicePillars[LAST].services.slice(0, 4).map((s) => (
+            <p key={s} className="svc-pill">
+              <span>
+                <Check strokeWidth={3.5} />
+              </span>
+              {s}
+            </p>
+          ))}
         </div>
-        <div style={{ padding: cq(2.4), fontFamily: "var(--font-geist)" }}>
-          <p className="flex justify-between" style={{ fontSize: cq(2.4), fontWeight: 500 }}>
-            <span>Ridge Vase</span>
-            <span>₹2,400</span>
-          </p>
-          <p className="svc-buy" style={{ fontSize: cq(2.2), padding: cq(1.7), marginTop: cq(2.4) }}>
-            Add to bag
-          </p>
-        </div>
-      </div>
-      {/* 4. Care */}
-      <div className="svc-layer svc-care" data-on={on(3)}>
-        {servicePillars[3].services.slice(0, 4).map((s, i) => (
-          <p key={s} className="flex items-center" style={{ gap: cq(1.6), fontSize: cq(2.3), transitionDelay: `${i * 80}ms` }}>
-            <span className="grid shrink-0 place-items-center rounded-full" style={{ width: cq(3.6), height: cq(3.6), background: "var(--color-rgb-g)", color: "#141413" }}>
-              <Check style={{ width: "64%" }} strokeWidth={3} />
-            </span>
-            {s}
-          </p>
-        ))}
       </div>
     </div>
   );
 }
 
+/**
+ * The four services as a pinned, full-screen scene: each stretch of scrolling drops the next layer
+ * onto the brand and turns the room its colour. The track's height sets how long it lasts.
+ */
 export function ServicesStage() {
+  const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
-  return (
-    <div className="grid-12 mt-12 items-start gap-y-10 md:mt-20">
-      <div className="col-span-4 md:col-span-12 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:order-2 lg:col-span-6 lg:col-start-7">
-        <Stage level={active} />
-        <p className="t-label mt-3 text-fg-muted">Shown on Halden, one of our concept projects</p>
-      </div>
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const run = el.offsetHeight - window.innerHeight;
+      const raw = clamp(clamp(-el.getBoundingClientRect().top / run) * (LAST + 0.7) - 0.35, LAST);
+      // Each layer moves in the middle of its stretch and rests at either end.
+      const n = Math.floor(raw);
+      const t = clamp((raw - n - 0.15) / 0.7);
+      el.style.setProperty("--q", (n + t * t * (3 - 2 * t)).toFixed(4));
+      setActive(Math.round(raw));
+    };
+    const queue = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    const tilt = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      el.style.setProperty("--mx", (e.clientX / window.innerWidth - 0.5).toFixed(3));
+      el.style.setProperty("--my", (e.clientY / window.innerHeight - 0.5).toFixed(3));
+    };
+    update();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    el.addEventListener("pointermove", tilt);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      el.removeEventListener("pointermove", tilt);
+    };
+  }, []);
 
-      <ul className="col-span-4 border-b border-line md:col-span-12 lg:order-1 lg:col-span-5">
-        {servicePillars.map((p, i) => {
-          const open = i === active;
-          return (
-            <li key={p.id} className="border-t border-line">
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={`service-${p.id}`}
-                  onClick={() => setActive(i)}
-                  className="group flex w-full items-center gap-4 py-5 text-left"
-                >
-                  <span className="svc-key" data-on={i <= active || undefined} style={{ background: CHANNEL[p.id] }} aria-hidden="true" />
-                  <span className={`t-h2 transition-colors duration-300 ${open ? "" : "text-fg-muted group-hover:text-fg"}`}>{p.title}</span>
-                </button>
-              </h3>
-              <div id={`service-${p.id}`} className="svc-body" data-open={open || undefined}>
-                <div className="min-h-0 overflow-hidden">
-                  <div className="pb-8 pl-[1.6rem]">
-                    <p className="max-w-[46ch]">{p.description}</p>
-                    <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-fg-muted">
-                      <span className="text-fg">Good for:</span> {p.idealFor}
-                    </p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {p.services.map((s) => (
-                        <li key={s} className="tag">
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-6">
-                      <StartProjectButton enquiryType={p.enquiryType}>
-                        Start a {p.title.split(" ")[0].toLowerCase()} project
-                      </StartProjectButton>
-                    </div>
-                  </div>
-                </div>
+  function goTo(i: number) {
+    const el = track.current;
+    if (!el) return;
+    const run = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + run * ((i + 0.35) / (LAST + 0.7)) });
+  }
+
+  return (
+    <div ref={track} className="svc-track">
+      <div className="svc-pin" data-tone={servicePillars[active].id}>
+        <Stack />
+
+        <div className="shell svc-copy">
+          {servicePillars.map((p, i) => (
+            <div key={p.id} className="svc-body" data-open={i === active || undefined}>
+              <h3 className="t-h1">{p.title}</h3>
+              <p className="t-lead mt-4 max-w-[34ch] md:mt-6">{p.description}</p>
+              <ul className="mt-5 hidden max-w-[30rem] flex-wrap gap-2 sm:flex">
+                {p.services.map((s) => (
+                  <li key={s} className="svc-tag">
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 md:mt-8">
+                <StartProjectButton enquiryType={p.enquiryType}>
+                  Start a {p.title.split(" ")[0].toLowerCase()} project
+                </StartProjectButton>
               </div>
-            </li>
-          );
-        })}
-      </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="shell svc-steps">
+          {servicePillars.map((p, i) => (
+            <button key={p.id} type="button" onClick={() => goTo(i)} aria-current={i === active ? "step" : undefined} aria-label={p.title}>
+              <i style={{ "--n": i } as CSSProperties} />
+              <span className="t-label hidden md:block">{p.title}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

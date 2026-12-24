@@ -298,72 +298,6 @@
     text-decoration-thickness: 0.07em;
   }
 
-  /* ─── Form controls ─── */
-  .field-input {
-    width: 100%;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 0.8rem 0 0.85rem;
-    font-size: 1.0625rem;
-    line-height: 1.4;
-    border-radius: 0;
-    transition:
-      border-color 0.3s ease,
-      box-shadow 0.3s ease;
-  }
-  .field-input::placeholder {
-    color: var(--fg-muted);
-    opacity: 0.85;
-  }
-  .field-input:hover {
-    border-bottom-color: color-mix(in oklab, var(--fg) 40%, transparent);
-  }
-  .field-input:focus {
-    outline: none;
-    border-bottom-color: var(--fg);
-    box-shadow: 0 1px 0 0 var(--fg);
-  }
-  .field-input[aria-invalid="true"] {
-    border-bottom-color: var(--color-rgb-r);
-  }
-  textarea.field-input {
-    resize: vertical;
-    min-height: 7.5rem;
-  }
-  select.field-input option {
-    background: var(--surface);
-    color: var(--fg);
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.95rem;
-    border-radius: 999px;
-    font-size: 0.9375rem;
-    line-height: 1.2;
-    box-shadow: inset 0 0 0 1px var(--line);
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      box-shadow 0.25s ease;
-    user-select: none;
-  }
-  .chip:hover {
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 50%, transparent);
-  }
-  .chip-input:focus-visible + .chip {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-  .chip-input:checked + .chip {
-    background: var(--fg);
-    color: var(--bg);
-    box-shadow: inset 0 0 0 1px var(--fg);
-  }
-
   /* ─── FAQ: native <details>, opening smoothly where the browser supports it ─── */
   .faq summary {
     list-style: none;
@@ -801,110 +735,243 @@ html.js .ha[data-on] .ha-loose {
   line-height: 0.95;
 }
 
-/* Services: one brand gaining layers. */
-.svc-stage {
-  aspect-ratio: 1 / 0.94;
-  background: #d9a48f;
-  color: #2a2522;
-  border-radius: 6px;
+/* Services: a pinned scene. services-stage.tsx writes --q (0 to 3) from the scroll position, and
+   --mx / --my (-0.5 to 0.5) from the pointer. */
+.svc-track {
+  height: 340svh;
 }
-.svc-brand {
+.svc-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  transition:
+    background-color 0.7s var(--ease-out-expo),
+    color 0.3s ease;
+}
+.svc-pin[data-tone="brand"] {
+  --bg: #ff5a3c;
+  --fg: #141413;
+}
+.svc-pin[data-tone="digital"] {
+  --bg: #2ee59d;
+  --fg: #141413;
+}
+.svc-pin[data-tone="commerce"] {
+  --bg: #2c3cf0;
+  --fg: #ffffff;
+}
+.svc-pin[data-tone="growth"] {
+  --bg: #141413;
+  --fg: #f4f2ed;
+}
+.svc-pin {
+  --focus: var(--fg);
+}
+.svc-scene {
+  container-type: inline-size;
+  position: absolute;
+  top: 7svh;
+  left: 50%;
+  width: min(74vw, 52svh);
+  aspect-ratio: 4 / 3;
+  translate: -50% 0;
+  perspective: 260cqw;
+}
+.svc-turn {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.9s var(--ease-out-expo);
+  transform-style: preserve-3d;
+  transform: translateY(calc(16cqw + var(--q, 0) * 4cqw)) rotateX(calc(54deg - var(--my, 0) * 12deg)) rotateZ(calc(-40deg + var(--q, 0) * 5deg + var(--mx, 0) * 14deg));
+  transition: transform 0.25s ease-out;
 }
-.svc-brand[data-back] {
-  transform: translateY(-34%) scale(0.5);
-}
-.svc-mark {
-  height: 30cqw;
-  margin-bottom: 3cqw;
-}
-.svc-layer {
+.svc-plate {
+  --a: clamp(0, var(--q, 0) - var(--n) + 1, 1);
   position: absolute;
-  opacity: 0;
-  transform: translateY(12cqw);
-  transition:
-    transform 0.9s var(--ease-out-expo),
-    opacity 0.4s ease;
+  inset: 0;
+  opacity: min(1, var(--a) * 2.5);
+  transform: translateZ(calc(var(--n) * 17cqw + (1 - var(--a)) * 60cqw));
+  color: #2a2522;
 }
-.svc-layer[data-on] {
-  opacity: 1;
-  transform: none;
+.svc-p-brand {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1cqw;
+  background: #d9a48f;
+  /* Stepped shadows give the slab its thickness. */
+  box-shadow:
+    -0.6cqw 0.6cqw 0 #b98470,
+    -1.2cqw 1.2cqw 0 #b98470,
+    -1.8cqw 1.8cqw 0 #b98470,
+    -2.4cqw 2.4cqw 0 #b98470,
+    -9cqw 9cqw 9cqw rgb(20 20 19 / 0.35);
 }
-.svc-site {
-  left: 6cqw;
-  top: 32cqw;
-  width: 88cqw;
-  height: 62cqw;
+.svc-p-brand > svg {
+  height: 34cqw;
+}
+.svc-p-site {
+  inset: 5%;
   overflow: hidden;
-  border-radius: 1cqw 1cqw 0 0;
-}
-/* The cover has a clay margin of 7% around the page: crop to the page itself. */
-.svc-site-img {
-  max-width: none;
-  object-fit: cover;
-  object-position: top;
-  scale: 1.17;
-  transform-origin: 50% 8%;
-  translate: 0 -8.2%;
-}
-.svc-shop {
-  right: 3cqw;
-  top: 40cqw;
-  width: 32cqw;
   background: #f6f0e8;
-  border-radius: 1.4cqw;
-  overflow: hidden;
-  box-shadow: 0 2cqw 6cqw rgb(42 37 34 / 0.35);
+  box-shadow:
+    -0.5cqw 0.5cqw 0 #d5cbbc,
+    -1cqw 1cqw 0 #d5cbbc,
+    -5cqw 5cqw 6cqw rgb(20 20 19 / 0.3);
+}
+/* The cover image has a clay margin around the page: crop to the page itself. */
+.svc-p-site img {
+  object-fit: cover;
+  object-position: 50% 0;
+  transform-origin: 50% 0;
+  transform: scale(1.18) translateY(-9%);
+}
+.svc-p-shop {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding-inline: 6cqw;
+}
+.svc-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 42cqw;
+  background: #fff;
+  box-shadow:
+    -0.4cqw 0.4cqw 0 #cfc8bc,
+    -0.8cqw 0.8cqw 0 #cfc8bc,
+    -4cqw 4cqw 4cqw rgb(20 20 19 / 0.3);
 }
 .svc-buy {
+  margin-top: 1cqw;
+  padding: 1cqw;
+  border-radius: 9cqw;
   background: #2a2522;
   color: #f6f0e8;
   text-align: center;
-  border-radius: 9cqw;
 }
-.svc-care {
-  left: 3cqw;
-  bottom: 5cqw;
+.svc-p-care {
   display: grid;
-  gap: 1.8cqw;
-  padding: 3cqw 3.4cqw;
-  background: #141413;
-  color: #f4f2ed;
-  border-radius: 1.4cqw;
-  box-shadow: 0 2cqw 6cqw rgb(42 37 34 / 0.35);
+  grid-template-columns: auto auto;
+  place-content: center;
+  gap: 5cqw 4cqw;
 }
-.svc-key {
-  flex: none;
-  width: 0.6rem;
-  height: 2rem;
-  opacity: 0.25;
-  transform: scaleY(0.4);
-  transform-origin: bottom;
+.svc-pill {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2.4cqw 4cqw 2.4cqw 2.4cqw;
+  border-radius: 9cqw;
+  background: #f4f2ed;
+  font-size: 3cqw;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    -0.4cqw 0.4cqw 0 #b9b6ad,
+    -0.8cqw 0.8cqw 0 #b9b6ad,
+    -4cqw 4cqw 4cqw rgb(20 20 19 / 0.35);
+}
+.svc-pill > span {
+  display: grid;
+  place-items: center;
+  width: 5cqw;
+  height: 5cqw;
+  border-radius: 50%;
+  background: #2ee59d;
+}
+.svc-pill svg {
+  width: 62%;
+}
+.svc-copy {
+  position: absolute;
+  inset: auto 0 4.5rem;
+  display: grid;
+  align-items: end;
+}
+.svc-body {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(1.5rem);
   transition:
+    opacity 0.25s ease,
     transform 0.6s var(--ease-out-expo),
-    opacity 0.3s ease;
+    visibility 0.25s;
 }
-.svc-key[data-on] {
+.svc-body[data-open] {
+  visibility: visible;
   opacity: 1;
   transform: none;
 }
-.svc-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows 0.6s var(--ease-out-expo),
-    visibility 0.6s;
+.svc-tag {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-size: 0.875rem;
 }
-.svc-body[data-open] {
-  grid-template-rows: 1fr;
+.svc-steps {
+  position: absolute;
+  inset: auto 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+.svc-steps button {
+  min-height: 2.75rem;
+  text-align: left;
+}
+.svc-steps i {
+  display: block;
+  height: 3px;
+  margin-bottom: 0.4rem;
+  background:
+    linear-gradient(currentColor, currentColor) no-repeat 0 0 / calc(clamp(0, var(--q, 0) - var(--n) + 1, 1) * 100%) 100%,
+    color-mix(in oklab, currentColor 28%, transparent);
+}
+@media (width >= 48rem) {
+  .svc-scene {
+    top: 50%;
+    right: clamp(4rem, 9vw, 11rem);
+    left: auto;
+    width: min(38vw, 66svh);
+    translate: 0 -50%;
+  }
+  .svc-copy {
+    inset: var(--nav-h) 0 4rem;
+    align-items: center;
+  }
+  .svc-body {
+    max-width: min(44vw, 44rem);
+  }
+  .svc-steps {
+    bottom: 1.25rem;
+  }
+}
+/* Without JavaScript the four services are simply listed. */
+html:not(.js) .svc-track,
+html:not(.js) .svc-pin {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+html:not(.js) .svc-scene,
+html:not(.js) .svc-steps {
+  display: none;
+}
+html:not(.js) .svc-copy {
+  position: static;
+  gap: 3rem;
+  padding-block: 3rem;
+}
+html:not(.js) .svc-body {
+  grid-area: auto;
   visibility: visible;
+  opacity: 1;
+  transform: none;
 }
 
 /* Process: five pieces that change in place. process-morph.tsx writes the custom properties. */
@@ -1349,25 +1416,163 @@ html.js .chat-msg {
   }
 }
 
-/* Contact: the wordmark's bars, lit as the form is filled in. */
-.lights {
-  display: none;
-  flex: none;
-  width: min(100%, 13rem);
-  margin-top: 3rem;
+/* Contact: a postcard. */
+.postcard {
+  --bg: #fbfaf6;
+  --fg: var(--color-ink);
+  --fg-muted: var(--color-stone);
+  --line: rgb(20 20 19 / 0.18);
+  --focus: var(--color-ink);
+  display: grid;
+  margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 4px;
 }
-@media (width >= 48rem) {
-  .lights {
-    display: block;
+/* The airmail edge, in the wordmark's three colours. */
+.postcard::before {
+  content: "";
+  height: 0.6rem;
+  border-radius: 4px 4px 0 0;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--color-rgb-r) 0 1.5rem,
+    transparent 0 2.25rem,
+    var(--color-rgb-g) 0 3.75rem,
+    transparent 0 4.5rem,
+    var(--color-rgb-b) 0 6rem,
+    transparent 0 6.75rem
+  );
+}
+.postcard-letter {
+  min-width: 0;
+  padding: clamp(1.5rem, 3.2vw, 3rem);
+}
+.postcard-side {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding: 0 clamp(1.5rem, 3.2vw, 3rem) clamp(1.5rem, 3.2vw, 3rem);
+}
+.postcard-lines {
+  flex: 1;
+  min-width: 0;
+}
+.postcard-lines p {
+  padding: 0.6rem 0 0.3rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.3;
+}
+.postcard-lines a:hover {
+  color: #2c3cf0;
+}
+@media (width >= 60rem) {
+  .postcard {
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 23vw, 21rem);
+  }
+  .postcard::before {
+    grid-column: 1 / -1;
+  }
+  .postcard-side {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    margin-block: clamp(1.5rem, 3.2vw, 3rem);
+    padding-block: 0;
+    padding-left: clamp(1.5rem, 2.4vw, 2.5rem);
+    border-left: 1px solid var(--line);
+  }
+  .postcard-lines {
+    flex: none;
   }
 }
+/* Perforated paper: the outline is a row of dots in the card's own colour. */
+.stamp {
+  flex: none;
+  align-self: flex-end;
+  width: clamp(6.5rem, 11vw, 10rem);
+  padding: 1rem 0.9rem 0.9rem;
+  background: var(--color-ink);
+  outline: 0.5rem dotted var(--bg);
+  outline-offset: -0.25rem;
+  rotate: 3deg;
+}
 .lights rect {
-  fill: var(--color-ink-2);
-  stroke: rgb(244 242 237 / 0.09);
+  fill: #2b2b29;
   transition: fill 0.25s steps(2, end);
 }
 .lights rect[data-lit] {
   fill: currentColor;
+}
+
+/* The letter: a sentence with gaps, written in blue ink. */
+.letter {
+  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  line-height: 1.75;
+  letter-spacing: -0.015em;
+}
+.gap,
+.gap-lines {
+  color: #2c3cf0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.12em;
+  letter-spacing: 0;
+}
+.gap {
+  max-width: 100%;
+  height: 1.45em;
+  padding: 0 0.15em;
+  border-bottom: 2px solid rgb(20 20 19 / 0.28);
+  background: transparent;
+  line-height: 1.3;
+  vertical-align: baseline;
+  transition: border-color 0.2s ease;
+}
+.gap-choice {
+  appearance: none;
+  padding-right: 1em;
+  background: linear-gradient(45deg, transparent 50%, #2c3cf0 0) no-repeat calc(100% - 0.5em) 55% / 0.28em 0.28em,
+    linear-gradient(-45deg, transparent 50%, #2c3cf0 0) no-repeat calc(100% - 0.24em) 55% / 0.28em 0.28em;
+  box-sizing: content-box;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.gap-choice option {
+  color: var(--color-ink);
+  font: 400 1rem var(--font-sans);
+}
+.gap-lines {
+  display: block;
+  width: 100%;
+  resize: none;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), rgb(20 20 19 / 0.28) 0 1.6em) local;
+  line-height: 1.6;
+}
+.gap::placeholder,
+.gap-lines::placeholder,
+.gap-choice[data-empty] {
+  color: #6b6962;
+  opacity: 1;
+}
+.gap:hover,
+.gap:focus {
+  border-bottom-color: #2c3cf0;
+}
+.gap:focus,
+.gap-lines:focus {
+  outline: 2px solid #2c3cf0;
+  outline-offset: 2px;
+}
+.gap[aria-invalid="true"] {
+  border-bottom-color: #d92d20;
+}
+.gap-lines[aria-invalid="true"] {
+  box-shadow: 0 2px 0 #d92d20;
 }
 
 .footer-mark {

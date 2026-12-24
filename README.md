@@ -158,7 +158,8 @@ hovered or focused, off screen and in background tabs. Screen readers hear "diff
 Each home section has one idea, and nothing repeats another's:
 
 - **Work** (`selected-work.tsx`): full-screen panels in each project's hero palette, stacked with `position: sticky`.
-- **Services** (`services-stage.tsx`): one concept brand gains a layer (identity, site, shop, care) per service.
+- **Services** (`services-stage.tsx`): a pinned 3D scene; scrolling drops one layer (identity, site, shop,
+  care) per service onto a concept brand and turns the room its colour.
 - **Process** (`process.tsx`): a slider grows the same five pieces from questions into a finished site
   (`process-morph.tsx`). Plays once on view.
 - **Studio** (`sameness.tsx`, `studio.tsx`): a wall of identical pages with a few that turn out different, then the
@@ -166,7 +167,8 @@ Each home section has one idea, and nothing repeats another's:
 - **FAQ** (`faq-chat.tsx`): a chat window that answers from `faqs.ts`, by tapping a question or typing (matched on each
   entry's `keywords`). It runs in the page, says it is automatic, and offers an email when nothing matches. The same
   answers are listed as plain text below it.
-- **Contact** (`enquiry-lights.tsx`): the wordmark's bars light up as the enquiry is filled in.
+- **Contact** (`enquiry-form.tsx`, `enquiry-lights.tsx`): a postcard. The form is a letter with gaps to fill, and the
+  wordmark on its stamp lights up as it is written.
 
 ### Motion
 
